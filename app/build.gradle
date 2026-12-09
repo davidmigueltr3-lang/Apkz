@@ -2,10 +2,10 @@ plugins {
     id 'com.android.application'
 }
 android {
-    namespace 'com.meuapp.osigeradorapk'
+    namespace 'com.meuapp.quebracabecamagico'
     compileSdk 34
     defaultConfig {
-        applicationId 'com.meuapp.osigeradorapk'
+        applicationId 'com.meuapp.quebracabecamagico'
         minSdk 29
         targetSdk 34
         versionCode 1

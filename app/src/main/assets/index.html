@@ -1,475 +1,200 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#09090b">
-<title>Estúdio APK</title>
+<meta charset="utf-8">
+<title>Quebra-Cabeça Mágico</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-*{-webkit-tap-highlight-color:transparent;box-sizing:border-box}
-:root{color-scheme:dark;--bg:#09090b;--p:#18181b;--l:#27272a;--l2:#3f3f46;--t:#fafafa;--m:#a1a1aa;--a:#f59e0b;--r:#fb7185;--g:#34d399}
-body{margin:0;background:var(--bg);color:var(--t);font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(24,24,27,.9);border-bottom:1px solid var(--l);position:sticky;top:0;z-index:5}
-.logo{width:36px;height:36px;border-radius:12px;background:var(--a);color:#09090b;display:grid;place-items:center;font-weight:900}
-h1{font-size:1rem;margin:0;line-height:1.2}header small{color:var(--m);font-size:.72rem}
-main{max-width:640px;margin:0 auto;padding:14px 16px 60px}
-.tabs{display:flex;gap:8px;margin-bottom:14px}
-.tab{flex:1;padding:10px;border-radius:12px;border:1px solid var(--l);background:var(--p);color:var(--m);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
-.tab.on{background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.4);color:#fcd34d}
-section{display:none}section.on{display:block}
-label{display:block;font-size:.72rem;font-weight:700;color:var(--m);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px}
-input,textarea,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--l);background:var(--p);color:var(--t);font:inherit}
-textarea{min-height:120px;resize:vertical}textarea.code{min-height:200px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace}
-input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--a);outline-offset:1px}
-.btn{padding:12px 16px;border-radius:12px;border:0;font:inherit;font-weight:800;font-size:.85rem;cursor:pointer;background:var(--l);color:#e4e4e7}
-.btn:active{transform:scale(.96)}.btn:disabled{opacity:.5}
-.btn.pri{background:var(--a);color:#09090b;box-shadow:0 6px 18px rgba(245,158,11,.25)}
-.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.row .btn{flex:1}
-small.h{display:block;color:var(--m);font-size:.78rem;margin-top:5px}
-.card{background:var(--p);border:1px solid var(--l);border-radius:14px;padding:12px;margin-top:14px}
-iframe{width:100%;height:340px;border:1px solid var(--l);border-radius:12px;background:#fff;margin-top:12px}
-#log{font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap}
-#log .ok{color:var(--g)}#log .bad{color:var(--r)}#log .wait{color:var(--a)}
-#iconPrev{width:56px;height:56px;border-radius:12px;display:none;margin-top:8px;border:1px solid var(--l2)}
-.warn{color:var(--a);font-size:.8rem;margin-top:8px}
-a.lnk{color:#fcd34d;font-weight:700}
-ol.h{color:var(--m);font-size:.82rem;padding-left:20px;margin:8px 0 0}ol.h li{margin-bottom:6px}
-body.mob main{max-width:480px}
-body.pc main{max-width:1120px;min-width:900px}
-body.pc #s-criar.on{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start}
-body.pc iframe{height:520px}
-body.pc #s-apk,body.pc #s-cfg{max-width:640px;margin:0 auto}
+:root{--bg:#e6f6ff;--card:#fff;--tx:#2b2760;--line:#b9c8e6;--pink:#ff4d8d;--sun:#ffc93c;--sky:#2ea8f5;--mint:#1fbf95;--grape:#7b5cff;--sh:0 4px 0 rgba(43,39,96,.18)}
+:root[data-theme=dark]{--bg:#161338;--card:#252158;--tx:#fff6d6;--line:#4a4690;--sh:0 4px 0 rgba(0,0,0,.4)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#161338;--card:#252158;--tx:#fff6d6;--line:#4a4690;--sh:0 4px 0 rgba(0,0,0,.4)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:"Baloo 2","Trebuchet MS","Comic Sans MS",system-ui,sans-serif;min-height:100%}
+body{padding:env(safe-area-inset-top,0) 12px env(safe-area-inset-bottom,0);user-select:none;-webkit-user-select:none}
+header{display:flex;align-items:center;gap:10px;padding:10px 0}
+header h1{flex:1;margin:0;font-size:1.35rem;text-align:center;letter-spacing:.01em}
+.ib{width:52px;height:52px;border-radius:50%;border:0;background:var(--sun);font-size:1.6rem;box-shadow:var(--sh)}
+button{font-family:inherit;color:inherit;cursor:pointer}
+section{display:none;max-width:520px;margin:0 auto;padding-bottom:30px}
+section.on{display:block}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+.big{border:0;border-radius:28px;padding:22px 8px;background:var(--c);color:#fff;font-size:1.15rem;font-weight:800;box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;gap:6px;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.big span{font-size:3.2rem;text-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.chip{border:3px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:800;font-size:1rem;box-shadow:var(--sh)}
+.chip.on{background:var(--grape);border-color:var(--grape);color:#fff}
+.act{border:0;border-radius:999px;padding:12px 18px;font-weight:800;font-size:1rem;background:var(--pink);color:#fff;box-shadow:var(--sh)}
+.act.b{background:var(--sky)}.act.g{background:var(--mint)}
+#board{display:grid;margin:10px auto;border:4px solid var(--grape);border-radius:14px;overflow:hidden;background:var(--card);touch-action:none}
+.slot{position:relative;border:1px dashed var(--line)}
+.hint .slot::before{content:"";position:absolute;inset:0;background:var(--u);background-size:var(--bs);background-position:var(--bp);opacity:.3}
+.pc{background-image:var(--u);border-radius:8px;box-shadow:0 3px 8px rgba(0,0,0,.35);touch-action:none;flex:none}
+#tray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px;border-radius:20px;background:var(--card);box-shadow:var(--sh);min-height:80px}
+#tray .pc{width:var(--t);height:var(--t);cursor:grab}
+.slot .pc{width:100%;height:100%;border-radius:0;box-shadow:none}
+.pc.drag{position:fixed;z-index:50;pointer-events:none;transform:scale(1.06);box-shadow:0 10px 20px rgba(0,0,0,.4)}
+.pc.sel{outline:5px solid var(--sun);outline-offset:-2px}
+.shake{animation:sk .35s}
+@keyframes sk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.card{background:var(--card);border-radius:28px;padding:16px;text-align:center;box-shadow:var(--sh);margin:8px 0}
+.card .em{font-size:4.5rem;line-height:1.1}.card .lt{font-size:5rem;font-weight:900;color:var(--pink);line-height:1}
+.card .wd{font-size:1.5rem;font-weight:800}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px}
+.k{height:56px;border:0;border-radius:16px;font-size:1.6rem;font-weight:900;color:#fff;background:hsl(var(--h),80%,52%);box-shadow:var(--sh)}
+.k.off{visibility:hidden}
+.slots{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.ls{width:54px;height:64px;border-radius:14px;border:3px dashed var(--line);display:grid;place-items:center;font-size:2.2rem;font-weight:900;color:var(--mint)}
+.ls.f{border-style:solid;border-color:var(--mint);background:var(--card)}
+#win{position:fixed;inset:0;display:none;place-items:center;background:rgba(22,19,56,.6);z-index:60}
+#win.on{display:grid}
+#win .card{width:min(86%,340px);font-size:1.3rem;font-weight:800}
+.cf{position:fixed;top:-30px;font-size:2rem;z-index:70;pointer-events:none;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.hide{display:none}
+@media(prefers-reduced-motion:reduce){.cf{animation-duration:.01s}}
 </style>
 </head>
 <body>
-<header><div class="logo">APK</div><div><h1>Estúdio APK</h1><small>Transforme o seu HTML em app Android</small></div><button class="btn" id="layoutBtn" style="margin-left:auto;padding:8px 12px;font-size:.75rem" title="Alternar entre layout de PC e de celular"></button></header>
-<main>
-<div class="tabs">
-  <button class="tab on" data-t="criar">1. Meu HTML</button>
-  <button class="tab" data-t="apk">2. Gerar APK</button>
-  <button class="tab" data-t="cfg">GitHub</button>
+<header>
+<button class="ib" id="home" aria-label="Início" onclick="show('menu')">🏠</button>
+<h1 id="ttl">Quebra-Cabeça Mágico</h1>
+<button class="ib" id="th" aria-label="Tema claro ou escuro">🌙</button>
+</header>
+
+<section id="menu" class="on">
+<div class="menu">
+<button class="big" style="--c:var(--pink)" onclick="show('puz')"><span>🧩</span>Quebra-cabeça</button>
+<button class="big" style="--c:var(--sky)" onclick="show('abc')"><span>🔤</span>Alfabeto</button>
+<button class="big" style="--c:var(--mint)" onclick="show('num')"><span>🔢</span>Números</button>
+<button class="big" style="--c:var(--grape)" onclick="show('pal')"><span>✏️</span>Palavras</button>
 </div>
-
-<section id="s-criar" class="on">
-  <div class="col">
-    <div class="card" style="margin-top:0"><b>Seu HTML</b>
-      <small class="h">Abra o arquivo .html do seu app ou cole o código na caixa. Ele fica salvo neste aparelho e vai para o seu GitHub quando você gerar o APK. Não precisa de Google Drive.</small></div>
-    <div class="row"><button class="btn pri" id="open">Abrir arquivo HTML</button><button class="btn" id="prev">Ver prévia</button></div>
-    <input type="file" id="fileIn" accept=".html,.htm,text/html" hidden>
-    <label for="code">Código HTML</label>
-    <textarea id="code" class="code" spellcheck="false" placeholder="Cole aqui o HTML do seu app."></textarea>
-    <div class="row"><button class="btn pri" id="toApk">Continuar: gerar APK</button></div>
-  </div>
-  <div class="col">
-    <iframe id="frame" sandbox="allow-scripts allow-modals" title="Prévia" hidden></iframe>
-  </div>
 </section>
 
-<section id="s-apk">
-  <label for="name">Nome do app</label>
-  <input id="name" placeholder="Teleprompter Pro" autocomplete="off">
-  <label for="pkg">ID do app</label>
-  <input id="pkg" placeholder="com.meuapp.teleprompter" autocomplete="off" autocapitalize="none" spellcheck="false">
-  <small class="h">Preenchido sozinho. Depois de instalar, evite trocar.</small>
-  <label for="icon">Ícone do app (opcional)</label>
-  <input type="file" id="icon" accept="image/*">
-  <img id="iconPrev" alt="Prévia do ícone">
-  <div class="card" id="srcInfo">Nenhum HTML carregado. Abra ou cole um na aba 1.</div>
-  <div class="warn" id="warn"></div>
-  <div class="row"><button class="btn pri" id="build">Gerar APK na nuvem</button></div>
-  <div class="card" id="logBox" hidden><div id="log"></div></div>
-  <div class="row" id="done" hidden>
-    <a class="btn pri" id="dlLink" style="text-align:center;text-decoration:none" target="_blank" rel="noopener">Abrir página do APK</a>
-    <button class="btn" id="dlBtn">Baixar APK aqui</button>
-  </div>
+<section id="puz">
+<div class="row" id="lv"></div>
+<div class="row">
+<button class="act b" onclick="f.click()">📷 Minha foto</button>
+<button class="act g" onclick="useDefault()">🎨 Desenho</button>
+<button class="act" onclick="game.classList.toggle('hint')">👀 Dica</button>
+</div>
+<input type="file" id="f" accept="image/*" hidden>
+<div id="game"><div id="board"></div><div id="tray"></div></div>
 </section>
 
-<section id="s-cfg">
-  <div class="card" style="margin-top:0"><b>GitHub: para que serve</b>
-    <small class="h">O GitHub é gratuito e é onde o seu app é compilado em APK. O estúdio precisa de um <b>token</b>: uma senha especial que só deixa este estúdio mexer no repositório que você escolher. Siga na ordem:</small>
-    <ol class="h">
-      <li>Crie uma conta em github.com, se ainda não tiver.</li>
-      <li>Crie um repositório vazio em <a class="lnk" href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a>. Dê um nome (ex.: meus-apps) e deixe como Private.</li>
-      <li>Abra <a class="lnk" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">a página de criar token</a>. Dê um nome, escolha a validade e, em "Repository access", marque "Only select repositories" e escolha o repositório criado.</li>
-      <li>Em "Repository permissions", coloque <b>Contents</b>, <b>Actions</b> e <b>Workflows</b> como "Read and write".</li>
-      <li>Toque em "Generate token". Copie o texto que começa com github_pat_ (ele aparece uma vez só) e cole abaixo.</li>
-      <li>Em "Repositório", escreva seunome/nome-do-repositório.</li>
-    </ol></div>
-  <label for="ghTok">Token do GitHub</label>
-  <input id="ghTok" type="password" autocomplete="off" placeholder="github_pat_...">
-  <label for="ghRepo">Repositório (usuario/nome)</label>
-  <input id="ghRepo" autocomplete="off" autocapitalize="none" placeholder="seunome/meus-apps">
-  <div class="row"><button class="btn pri" id="save">Salvar neste aparelho</button></div>
-  <small class="h">O token fica só neste aparelho. Não compartilhe este arquivo depois de usar.</small>
+<section id="abc">
+<div class="card" id="abcCard"><div class="lt">A a</div><div class="em">🐝</div><div class="wd">A de Abelha</div></div>
+<div class="keys" id="abcKeys"></div>
 </section>
-</main>
+
+<section id="num">
+<div class="row"><button class="chip on" id="m1">Aprender</button><button class="chip" id="m2">Quantos tem?</button></div>
+<div class="card"><div class="lt" id="nBig">1</div><div class="em" id="nEm" style="font-size:2.6rem;word-break:break-all">🍎</div><div class="wd" id="nTx">Um</div></div>
+<div class="keys" id="nKeys"></div>
+</section>
+
+<section id="pal">
+<div class="card"><div class="em" id="wEm"></div></div>
+<div class="slots" id="wSlots"></div>
+<div class="keys" id="wKeys"></div>
+<div class="row"><button class="act g" onclick="newWord()">➡️ Outra palavra</button></div>
+</section>
+
+<div id="win"><div class="card"><div class="em">🎉</div><div id="winTx">Parabéns!</div><div class="row"><button class="act" id="again">Jogar de novo</button></div></div></div>
 
 <script>
-const $ = (id) => document.getElementById(id);
-const enc = new TextEncoder();
-const POLL = window.__POLL || 8000;
-let icons = null;
+const $=s=>document.querySelector(s);
+const R=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=.85;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}}
+let AC;function tone(f,d=.15,t='sine'){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+const ding=()=>{tone(660,.12);setTimeout(()=>tone(990,.18),90)},buzz=()=>tone(160,.25,'square');
+function confetti(){for(let i=0;i<36;i++){const s=document.createElement('span');s.className='cf';s.textContent=R(['⭐','🎈','🎊','✨','🌈','💖']);s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),3600)}}
+function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+function praise(t,again){confetti();ding();say(t);$('#winTx').textContent=t;$('#win').classList.add('on');$('#again').onclick=()=>{$('#win').classList.remove('on');again()}}
 
-// ---------- armazenamento local ----------
-const store = {
-  get(k) { try { return localStorage.getItem('eapk_' + k) || ''; } catch (e) { return ''; } },
-  set(k, v) { try { localStorage.setItem('eapk_' + k, v); } catch (e) {} }
-};
-['ghTok', 'ghRepo'].forEach((k) => { const v = store.get(k); if (v) $(k).value = v; });
-$('code').value = store.get('html');
-$('save').onclick = () => {
-  ['ghTok', 'ghRepo'].forEach((k) => store.set(k, $(k).value.trim()));
-  $('save').textContent = 'Salvo!'; setTimeout(() => $('save').textContent = 'Salvar neste aparelho', 1800);
-};
+const TT={menu:'Quebra-Cabeça Mágico',puz:'Quebra-cabeça',abc:'Alfabeto',num:'Números',pal:'Palavras'};
+function show(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));$('#ttl').textContent=TT[id];$('#home').style.visibility=id==='menu'?'hidden':'visible';try{speechSynthesis.cancel()}catch(e){}
+ if(id==='puz'&&!IMG)useDefault();if(id==='num')numLearn(1);if(id==='pal')newWord()}
 
-// ---------- layout PC / celular ----------
-function setLayout(m) { document.body.className = m; store.set('layout', m); $('layoutBtn').textContent = 'Layout: ' + (m === 'pc' ? 'PC' : 'Celular'); }
-$('layoutBtn').onclick = () => setLayout(document.body.className === 'pc' ? 'mob' : 'pc');
-setLayout(store.get('layout') || (window.innerWidth >= 900 ? 'pc' : 'mob'));
+/* tema */
+const root=document.documentElement;
+const curTheme=()=>root.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+function applyTheme(t){root.dataset.theme=t;$('#th').textContent=t==='dark'?'☀️':'🌙'}
+try{const s=localStorage.getItem('qcm-tema');if(s)root.dataset.theme=s}catch(e){}
+applyTheme(curTheme());
+$('#th').onclick=()=>{const t=curTheme()==='dark'?'light':'dark';applyTheme(t);try{localStorage.setItem('qcm-tema',t)}catch(e){}};
 
-// ---------- abas ----------
-function tab(t) {
-  document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
-  document.querySelectorAll('section').forEach((s) => s.classList.toggle('on', s.id === 's-' + t));
-  if (t === 'apk') refreshSrc();
-}
-document.querySelectorAll('.tab').forEach((b) => b.onclick = () => tab(b.dataset.t));
+/* ---------- quebra-cabeça ---------- */
+const LV=[['🐣 Fácil',2],['🐥 Médio',3],['🦊 Difícil',4],['🦁 Expert',5]];
+let IMG=null,N=2,sel=null,done=0,U='';
+const game=$('#game'),board=$('#board'),tray=$('#tray');
+LV.forEach(([l,n],i)=>{const b=document.createElement('button');b.className='chip'+(i?'':' on');b.textContent=l;b.onclick=()=>{N=n;document.querySelectorAll('#lv .chip').forEach(c=>c.classList.toggle('on',c===b));start()};$('#lv').appendChild(b)});
 
-function showPrev() { const f = $('frame'); f.hidden = false; f.srcdoc = $('code').value; }
-$('prev').onclick = showPrev;
-$('code').oninput = () => store.set('html', $('code').value);
-$('open').onclick = () => $('fileIn').click();
-$('fileIn').onchange = async (e) => {
-  const f = e.target.files[0]; if (!f) return;
-  $('code').value = await f.text(); store.set('html', $('code').value);
-  if (!$('name').value) setName(f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '));
-  showPrev();
-};
-$('toApk').onclick = () => tab('apk');
+function useDefault(){
+ const c=document.createElement('canvas');c.width=c.height=600;const g=c.getContext('2d');
+ const sk=g.createLinearGradient(0,0,0,600);sk.addColorStop(0,'#69c9ff');sk.addColorStop(1,'#e3f6ff');g.fillStyle=sk;g.fillRect(0,0,600,600);
+ ['#ff595e','#ffca3a','#8ac926','#1982c4','#6a4c93'].forEach((c2,i)=>{g.strokeStyle=c2;g.lineWidth=20;g.beginPath();g.arc(330,400,250-i*20,Math.PI,0);g.stroke()});
+ g.fillStyle='#ffd93d';g.beginPath();g.arc(90,95,58,0,7);g.fill();
+ g.fillStyle='#4cc96b';g.beginPath();g.ellipse(150,640,420,230,0,0,7);g.fill();g.fillStyle='#2fa855';g.beginPath();g.ellipse(520,650,330,200,0,0,7);g.fill();
+ g.fillStyle='#ff8c42';g.fillRect(200,330,170,130);g.fillStyle='#d9344f';g.beginPath();g.moveTo(180,335);g.lineTo(285,240);g.lineTo(390,335);g.fill();
+ g.fillStyle='#7b5cff';g.fillRect(262,390,46,70);g.fillStyle='#fff';g.fillRect(215,358,36,36);g.fillRect(325,358,36,36);
+ g.font='64px serif';[['🌻',40,570],['🌷',460,560],['🦋',420,200],['🐶',110,500],['☁️',250,110]].forEach(([e,x,y])=>g.fillText(e,x,y));
+ IMG=c;start()}
+function loadFile(file){if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=600;const m=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,600,600);IMG=c;start()};im.src=r.result};r.readAsDataURL(file)}
+$('#f').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
 
-// ---------- dados do app ----------
-function slug(n) { let s = n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '') || 'app'; return /^[0-9]/.test(s) ? 'app' + s : s; }
-let pkgEdited = false;
-function setName(n) { $('name').value = n.trim(); if (!pkgEdited) $('pkg').value = 'com.meuapp.' + slug(n); }
-$('pkg').oninput = () => { pkgEdited = true; };
-$('name').oninput = () => { if (!pkgEdited) $('pkg').value = 'com.meuapp.' + slug($('name').value); };
+function start(){
+ const S=Math.min(innerWidth-28,440),cell=S/N;U=IMG.toDataURL('image/jpeg',.85);
+ game.style.setProperty('--u',`url(${U})`);game.classList.remove('hint');
+ board.style.cssText=`width:${S}px;height:${S}px;grid-template:repeat(${N},1fr)/repeat(${N},1fr)`;
+ tray.style.setProperty('--t',Math.min(cell,N<3?120:84)+'px');
+ board.innerHTML='';tray.innerHTML='';done=0;sel=null;
+ const bp=i=>{const r=Math.floor(i/N),c=i%N,d=N-1;return`${c/d*100}% ${r/d*100}%`};
+ for(let i=0;i<N*N;i++){const s=document.createElement('div');s.className='slot';s.dataset.i=i;s.style.setProperty('--bs',`${N*100}%`);s.style.setProperty('--bp',bp(i));board.appendChild(s)}
+ shuf([...Array(N*N).keys()]).forEach(i=>{const p=document.createElement('div');p.className='pc';p.dataset.i=i;p.style.backgroundSize=`${N*100}% ${N*100}%`;p.style.backgroundPosition=bp(i);p.onpointerdown=e=>drag(e,p);tray.appendChild(p)})}
+board.onclick=e=>{const s=e.target.closest('.slot');if(s&&sel&&!s.firstChild)tryPlace(sel,s)};
+function tryPlace(p,s){
+ if(s&&!s.firstChild&&+s.dataset.i===+p.dataset.i){s.appendChild(p);p.onpointerdown=null;p.classList.remove('sel');sel=null;ding();if(++done===N*N)setTimeout(()=>praise('Parabéns! Você montou!',start),350)}
+ else if(s){buzz();shake(p)}}
+function drag(e,p){
+ e.preventDefault();p.setPointerCapture(e.pointerId);
+ const sx=e.clientX,sy=e.clientY,cell=board.clientWidth/N;let moved=false;
+ const mv=ev=>{if(!moved){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<8)return;moved=true;p.classList.add('drag');p.style.width=p.style.height=cell+'px'}
+  p.style.left=ev.clientX-cell/2+'px';p.style.top=ev.clientY-cell/2+'px'};
+ const up=ev=>{p.removeEventListener('pointermove',mv);p.removeEventListener('pointerup',up);p.removeEventListener('pointercancel',up);
+  if(!moved){if(sel)sel.classList.remove('sel');sel=sel===p?null:p;if(sel)p.classList.add('sel');return}
+  p.classList.remove('drag');p.style.left=p.style.top=p.style.width=p.style.height='';
+  const t=document.elementFromPoint(ev.clientX,ev.clientY);tryPlace(p,t&&t.closest('.slot'))};
+ p.addEventListener('pointermove',mv);p.addEventListener('pointerup',up);p.addEventListener('pointercancel',up)}
 
-function refreshSrc() {
-  const h = $('code').value.trim();
-  $('srcInfo').textContent = h ? 'HTML carregado: ' + Math.round(h.length / 1024 * 10) / 10 + ' KB.' : 'Nenhum HTML carregado. Abra ou cole um na aba 1.';
-  $('warn').textContent = /<(script|link)[^>]+(src|href)\s*=\s*["']https?:\/\//i.test(h) ? 'Atenção: este HTML usa arquivos da internet (ex.: Tailwind por CDN). O app só ficará certo com internet ligada.' : '';
-}
+/* ---------- alfabeto ---------- */
+const AB="A,Abelha,🐝|B,Bola,⚽|C,Casa,🏠|D,Dado,🎲|E,Elefante,🐘|F,Flor,🌸|G,Gato,🐱|H,Hipopótamo,🦛|I,Igreja,⛪|J,Jacaré,🐊|K,Kiwi,🥝|L,Lua,🌙|M,Maçã,🍎|N,Navio,🚢|O,Ovo,🥚|P,Pato,🦆|Q,Queijo,🧀|R,Rato,🐭|S,Sol,☀️|T,Tigre,🐯|U,Uva,🍇|V,Vaca,🐮|W,Waffle,🧇|X,Xícara,☕|Y,Ioiô,🪀|Z,Zebra,🦓".split('|').map(x=>x.split(','));
+AB.forEach(([l,w,e],i)=>{const b=document.createElement('button');b.className='k';b.style.setProperty('--h',i*14);b.textContent=l;b.onclick=()=>{$('#abcCard').innerHTML=`<div class="lt">${l} ${l.toLowerCase()}</div><div class="em">${e}</div><div class="wd">${l} de ${w}</div>`;tone(500+i*20,.12);say(`${l} de ${w}`)};$('#abcKeys').appendChild(b)});
 
-$('icon').onchange = async (e) => {
-  const f = e.target.files[0]; icons = null; $('iconPrev').style.display = 'none';
-  if (!f) return;
-  try {
-    icons = await makeIcons(f);
-    $('iconPrev').src = URL.createObjectURL(f); $('iconPrev').style.display = 'block';
-  } catch (err) { alert('Não consegui ler essa imagem. Tente um PNG ou JPG.'); e.target.value = ''; }
-};
+/* ---------- números ---------- */
+const NM=['Zero','Um','Dois','Três','Quatro','Cinco','Seis','Sete','Oito','Nove','Dez'],FR=['🍎','🐟','⭐','🎈','🍓','🐥','🚗','🍪'];
+let quiz=false,qAns=0;
+function numLearn(n){quiz=false;$('#m1').classList.add('on');$('#m2').classList.remove('on');showNum(n,true);keys(false)}
+function showNum(n,speak){const e=R(FR);$('#nBig').textContent=n;$('#nEm').textContent=n?Array(n).fill(e).join(' '):'—';$('#nTx').textContent=NM[n];if(speak)say(`${NM[n]}`)}
+function keys(q){const k=$('#nKeys');k.innerHTML='';const list=q?shuf([qAns,...shuf([1,2,3,4,5,6,7,8,9,10].filter(x=>x!==qAns)).slice(0,2)]):[1,2,3,4,5,6,7,8,9,10];
+ list.forEach(n=>{const b=document.createElement('button');b.className='k';b.style.setProperty('--h',n*30);b.textContent=n;b.onclick=()=>{if(!q){showNum(n,true);tone(300+n*60,.15);return}
+  if(n===qAns){ding();praise(`Isso! São ${NM[n].toLowerCase()}!`,startQuiz)}else{buzz();shake(b);say('Tente de novo')}};k.appendChild(b)})}
+function startQuiz(){quiz=true;$('#m2').classList.add('on');$('#m1').classList.remove('on');qAns=1+Math.floor(Math.random()*10);const e=R(FR);$('#nBig').textContent='?';$('#nEm').textContent=Array(qAns).fill(e).join(' ');$('#nTx').textContent='Quantos tem?';say('Quantos tem?');keys(true)}
+$('#m1').onclick=()=>numLearn(1);$('#m2').onclick=startQuiz;
 
-async function makeIcons(file) {
-  const bmp = await createImageBitmap(file);
-  const sizes = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
-  const side = Math.min(bmp.width, bmp.height), sx = (bmp.width - side) / 2, sy = (bmp.height - side) / 2, out = {};
-  for (const d of Object.keys(sizes)) {
-    const c = document.createElement('canvas'); c.width = c.height = sizes[d];
-    const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
-    x.drawImage(bmp, sx, sy, side, side, 0, 0, sizes[d], sizes[d]);
-    const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
-    out[d] = new Uint8Array(await blob.arrayBuffer());
-  }
-  return out;
-}
+/* ---------- palavras ---------- */
+const WD=[['BOLA','⚽'],['GATO','🐱'],['CASA','🏠'],['SOL','☀️'],['LUA','🌙'],['PATO','🦆'],['UVA','🍇'],['FLOR','🌸'],['VACA','🐮'],['SAPO','🐸'],['PEIXE','🐟'],['MESA','🪑']];
+let cw=null,pos=0,lastW='';
+function newWord(){let w;do{w=R(WD)}while(w[0]===lastW);lastW=w[0];cw=w;pos=0;$('#wEm').textContent=w[1];
+ $('#wSlots').innerHTML=[...w[0]].map(()=>'<div class="ls"></div>').join('');
+ const k=$('#wKeys');k.innerHTML='';shuf([...w[0]]).forEach((l,i)=>{const b=document.createElement('button');b.className='k';b.style.setProperty('--h',i*70+20);b.textContent=l;b.onclick=()=>{
+  if(l===cw[0][pos]){const s=$('#wSlots').children[pos++];s.textContent=l;s.classList.add('f');b.classList.add('off');tone(500+pos*80,.12);
+   if(pos===cw[0].length)setTimeout(()=>praise(`${cw[0].toLowerCase()}! Muito bem!`,newWord),300)}
+  else{buzz();shake(b)}};k.appendChild(b)});
+ say('Monte a palavra')}
+$('#wEm').onclick=()=>cw&&say(cw[0].toLowerCase());
 
-// ---------- projeto Android ----------
-const xml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-function project(name, pkg, html, ic) {
-  const f = {};
-  f['.github/workflows/build.yml'] = [
-    'name: Build APK', 'on:', '  workflow_dispatch:', 'permissions:', '  contents: write', 'jobs:', '  build:', '    runs-on: ubuntu-latest', '    steps:',
-    '      - uses: actions/checkout@v4',
-    '      - uses: actions/setup-java@v4', '        with:', '          distribution: temurin', "          java-version: '17'",
-    '      - uses: gradle/actions/setup-gradle@v4', '        with:', "          gradle-version: '8.7'",
-    '      - name: Compilar APK', '        run: gradle assembleDebug --no-daemon',
-    '      - name: Publicar APK', '        env:', '          GH_TOKEN: $' + '{{ secrets.GITHUB_TOKEN }}', '        run: |',
-    '          gh release delete apk-latest --cleanup-tag --yes || true',
-    '          gh release create apk-latest app/build/outputs/apk/debug/app-debug.apk --title "APK mais recente" --notes "Gerado pelo Estudio APK"', ''
-  ].join('\n');
-  f['settings.gradle'] = "pluginManagement {\n    repositories {\n        google()\n        mavenCentral()\n        gradlePluginPortal()\n    }\n}\ndependencyResolutionManagement {\n    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)\n    repositories {\n        google()\n        mavenCentral()\n    }\n}\nrootProject.name = \"HtmlApp\"\ninclude ':app'\n";
-  f['build.gradle'] = "plugins {\n    id 'com.android.application' version '8.5.2' apply false\n}\n";
-  f['gradle.properties'] = 'org.gradle.jvmargs=-Xmx2g\nandroid.useAndroidX=true\n';
-  f['app/build.gradle'] = `plugins {
-    id 'com.android.application'
-}
-android {
-    namespace '${pkg}'
-    compileSdk 34
-    defaultConfig {
-        applicationId '${pkg}'
-        minSdk 29
-        targetSdk 34
-        versionCode 1
-        versionName '1.0'
-    }
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
-    }
-}
-dependencies {
-    implementation 'androidx.webkit:webkit:1.11.0'
-}
-`;
-  const icon = ic ? '@mipmap/ic_launcher' : '@android:drawable/sym_def_app_icon';
-  f['app/src/main/AndroidManifest.xml'] = `<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.CAMERA" />
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-    <uses-feature android:name="android.hardware.camera" android:required="false" />
-    <uses-feature android:name="android.hardware.microphone" android:required="false" />
-    <application
-        android:label="${xml(name)}"
-        android:icon="${icon}"
-        android:roundIcon="${icon}"
-        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
-        <activity
-            android:name=".MainActivity"
-            android:exported="true"
-            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
-            android:windowSoftInputMode="adjustResize">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-    </application>
-</manifest>
-`;
-  f['app/src/main/java/' + pkg.replace(/\./g, '/') + '/MainActivity.java'] = `package ${pkg};
-
-import android.Manifest;
-import android.app.Activity;
-import android.content.ContentValues;
-import android.content.pm.PackageManager;
-import android.net.Uri;
-import android.os.Bundle;
-import android.provider.MediaStore;
-import android.util.Base64;
-import android.view.WindowManager;
-import android.webkit.JavascriptInterface;
-import android.webkit.MimeTypeMap;
-import android.webkit.PermissionRequest;
-import android.webkit.WebChromeClient;
-import android.webkit.WebResourceRequest;
-import android.webkit.WebResourceResponse;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
-import android.widget.Toast;
-import androidx.webkit.WebViewAssetLoader;
-import java.io.OutputStream;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Locale;
-
-public class MainActivity extends Activity {
-    private static final int REQ_MEDIA = 1001;
-    private WebView webView;
-    private PermissionRequest pendingRequest;
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        webView = new WebView(this);
-        setContentView(webView);
-        WebSettings s = webView.getSettings();
-        s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);
-        s.setMediaPlaybackRequiresUserGesture(false);
-        final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
-                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
-        webView.setWebViewClient(new WebViewClient() {
-            @Override
-            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                return loader.shouldInterceptRequest(request.getUrl());
-            }
-        });
-        webView.setWebChromeClient(new WebChromeClient() {
-            @Override
-            public void onPermissionRequest(final PermissionRequest request) {
-                runOnUiThread(() -> handleWebPermission(request));
-            }
-        });
-        webView.addJavascriptInterface(new Bridge(), "NativeBridge");
-        webView.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
-            if (url.startsWith("blob:")) {
-                webView.evaluateJavascript(
-                        "(function(){var x=new XMLHttpRequest();x.open('GET','" + url + "',true);"
-                        + "x.responseType='blob';x.onload=function(){var r=new FileReader();"
-                        + "r.onloadend=function(){NativeBridge.save(r.result);};"
-                        + "r.readAsDataURL(x.response);};x.send();})()", null);
-            }
-        });
-        webView.loadUrl("https://appassets.androidplatform.net/assets/index.html");
-    }
-
-    private boolean has(String p) {
-        return checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED;
-    }
-
-    private void handleWebPermission(PermissionRequest request) {
-        List<String> missing = new ArrayList<>();
-        for (String r : request.getResources()) {
-            if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r) && !has(Manifest.permission.CAMERA)) missing.add(Manifest.permission.CAMERA);
-            if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r) && !has(Manifest.permission.RECORD_AUDIO)) missing.add(Manifest.permission.RECORD_AUDIO);
-        }
-        if (missing.isEmpty()) {
-            request.grant(request.getResources());
-        } else {
-            pendingRequest = request;
-            requestPermissions(missing.toArray(new String[0]), REQ_MEDIA);
-        }
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode != REQ_MEDIA || pendingRequest == null) return;
-        List<String> ok = new ArrayList<>();
-        for (String r : pendingRequest.getResources()) {
-            if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r) && has(Manifest.permission.CAMERA)) ok.add(r);
-            if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r) && has(Manifest.permission.RECORD_AUDIO)) ok.add(r);
-        }
-        if (ok.isEmpty()) pendingRequest.deny(); else pendingRequest.grant(ok.toArray(new String[0]));
-        pendingRequest = null;
-    }
-
-    @Override
-    public void onBackPressed() {
-        if (webView.canGoBack()) webView.goBack(); else super.onBackPressed();
-    }
-
-    private class Bridge {
-        @JavascriptInterface
-        public void save(String dataUrl) {
-            try {
-                int comma = dataUrl.indexOf(',');
-                String mime = dataUrl.substring(5, comma).split(";")[0];
-                byte[] bytes = Base64.decode(dataUrl.substring(comma + 1), Base64.DEFAULT);
-                String ext = MimeTypeMap.getSingleton().getExtensionFromMimeType(mime);
-                if (ext == null) ext = "bin";
-                final String name = "arquivo-" + new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date()) + "." + ext;
-                ContentValues v = new ContentValues();
-                v.put(MediaStore.Downloads.DISPLAY_NAME, name);
-                v.put(MediaStore.Downloads.MIME_TYPE, mime);
-                v.put(MediaStore.Downloads.IS_PENDING, 1);
-                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
-                OutputStream out = getContentResolver().openOutputStream(uri);
-                out.write(bytes);
-                out.close();
-                v.clear();
-                v.put(MediaStore.Downloads.IS_PENDING, 0);
-                getContentResolver().update(uri, v, null, null);
-                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Salvo em Downloads: " + name, Toast.LENGTH_LONG).show());
-            } catch (Exception e) {
-                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Não foi possível salvar o arquivo", Toast.LENGTH_LONG).show());
-            }
-        }
-    }
-}
-`;
-  f['app/src/main/assets/index.html'] = html;
-  if (ic) Object.keys(ic).forEach((d) => { f['app/src/main/res/mipmap-' + d + '/ic_launcher.png'] = ic[d]; });
-  return Object.keys(f).map((p) => ({ path: p, data: typeof f[p] === 'string' ? enc.encode(f[p]) : f[p] }));
-}
-
-// ---------- GitHub ----------
-const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const gh = (path, opt) => fetch('https://api.github.com' + path, Object.assign({}, opt, {
-  headers: Object.assign({ Authorization: 'Bearer ' + $('ghTok').value.trim(), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, (opt && opt.headers) || {})
-}));
-async function errMsg(r) { try { return (await r.json()).message || 'erro ' + r.status; } catch (e) { return 'erro ' + r.status; } }
-
-function log(msg, cls, replace) {
-  const box = $('log'); $('logBox').hidden = false;
-  if (replace && box.lastChild && box.lastChild.dataset.live) box.removeChild(box.lastChild);
-  const d = document.createElement('div'); if (cls) d.className = cls; if (replace) d.dataset.live = '1'; d.textContent = msg; box.appendChild(d);
-}
-
-let lastAsset = null;
-$('build').onclick = async () => {
-  const name = $('name').value.trim(), pkg = $('pkg').value.trim(), html = $('code').value, repo = $('ghRepo').value.trim(), tok = $('ghTok').value.trim();
-  $('log').innerHTML = ''; $('done').hidden = true;
-  if (!html.trim()) return log('Falta o HTML. Abra ou cole um na aba 1.', 'bad');
-  if (!name) return log('Digite o nome do app.', 'bad');
-  if (!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(pkg)) return log('ID inválido. Use minúsculas, números e pontos. Ex.: com.meuapp.teleprompter', 'bad');
-  if (!tok || !/^[\w.-]+\/[\w.-]+$/.test(repo)) return log('Preencha o token e o repositório (usuario/nome) na aba GitHub.', 'bad');
-  $('build').disabled = true;
-  try {
-    log('Verificando o repositório...');
-    const rr = await gh('/repos/' + repo);
-    if (!rr.ok) throw new Error('Não consegui acessar o repositório: ' + await errMsg(rr));
-    const branch = (await rr.json()).default_branch || 'main';
-
-    const files = project(name, pkg, html, icons);
-    for (let i = 0; i < files.length; i++) {
-      log('Enviando arquivos ' + (i + 1) + '/' + files.length, 'wait', true);
-      const path = '/repos/' + repo + '/contents/' + files[i].path;
-      const g = await gh(path + '?ref=' + branch);
-      const sha = g.ok ? (await g.json()).sha : undefined;
-      const r = await gh(path, { method: 'PUT', body: JSON.stringify({ message: 'Estúdio APK: ' + files[i].path, content: b64(files[i].data), sha: sha, branch: branch }) });
-      if (!r.ok) throw new Error(files[i].path + ': ' + await errMsg(r));
-    }
-    log('Arquivos enviados' + (icons ? ' (com ícone)' : '') + '.', 'ok');
-
-    log('Iniciando a compilação...');
-    const t0 = Date.now() - 10000; let started = false, last = '';
-    for (let i = 0; i < 6 && !started; i++) {
-      const r = await gh('/repos/' + repo + '/actions/workflows/build.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: branch }) });
-      if (r.status === 204) started = true; else { last = await errMsg(r); await sleep(POLL / 2); }
-    }
-    if (!started) throw new Error('Não consegui iniciar a compilação: ' + last);
-
-    let run = null; const t1 = Date.now();
-    while (Date.now() - t1 < 25 * 60000) {
-      await sleep(POLL);
-      const r = await gh('/repos/' + repo + '/actions/workflows/build.yml/runs?event=workflow_dispatch&per_page=5');
-      if (r.ok) { run = ((await r.json()).workflow_runs || []).find((x) => new Date(x.created_at).getTime() >= t0) || null; }
-      const sec = Math.round((Date.now() - t1) / 1000);
-      log('Compilando... ' + Math.floor(sec / 60) + 'min ' + (sec % 60) + 's' + (run ? ' (' + run.status + ')' : ''), 'wait', true);
-      if (run && run.status === 'completed') break;
-    }
-    if (!run || run.status !== 'completed') throw new Error('A compilação demorou demais. Veja a aba Actions no GitHub.');
-    if (run.conclusion !== 'success') throw new Error('A compilação falhou. Abra ' + run.html_url + ' e me mande o erro do passo em vermelho.');
-
-    const rel = await gh('/repos/' + repo + '/releases/tags/apk-latest');
-    if (!rel.ok) throw new Error('APK não encontrado: ' + await errMsg(rel));
-    const rj = await rel.json(); lastAsset = (rj.assets || [])[0] || null;
-    log('APK pronto!', 'ok');
-    $('dlLink').href = rj.html_url; $('done').hidden = false;
-  } catch (e) { log('Erro: ' + e.message, 'bad'); }
-  $('build').disabled = false;
-};
-
-$('dlBtn').onclick = async () => {
-  if (!lastAsset) return;
-  try {
-    const r = await gh('/repos/' + $('ghRepo').value.trim() + '/releases/assets/' + lastAsset.id, { headers: { Accept: 'application/octet-stream' } });
-    if (!r.ok) throw new Error();
-    const url = URL.createObjectURL(await r.blob()), a = document.createElement('a');
-    a.href = url; a.download = slug($('name').value) + '.apk'; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-  } catch (e) { log('Não deu para baixar aqui. Use o botão "Abrir página do APK".', 'bad'); }
-};
+show('menu');
 </script>
 </body>
 </html>

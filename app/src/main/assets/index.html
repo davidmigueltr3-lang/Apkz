@@ -138,30 +138,27 @@ document.querySelectorAll('.tab').forEach((b) => b.onclick = () => tab(b.dataset
 function showPrev() { const f = $('frame'); f.hidden = false; f.srcdoc = $('code').value; }
 $('prev').onclick = showPrev;
 $('code').oninput = () => store.set('html', $('code').value);
-function nativePick(accept, inputId) {
+function nativePick(accept, onFile) {
   window.__onPick = (b64, name, mime) => {
     window.__onPick = null;
-    if (!b64) return;
+    if (!b64) return onFile(null);
     const bin = atob(b64), bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    const dt = new DataTransfer();
-    dt.items.add(new File([bytes], name || 'arquivo', { type: mime || 'application/octet-stream' }));
-    const inp = $(inputId);
-    inp.files = dt.files;
-    inp.dispatchEvent(new Event('change'));
+    onFile(new File([bytes], name || 'arquivo', { type: mime || 'application/octet-stream' }));
   };
   NativeBridge.pick(accept);
 }
 $('open').onclick = () => {
-  if (window.NativeBridge && NativeBridge.pick) nativePick('.html,.htm,text/html', 'fileIn');
+  if (window.NativeBridge && NativeBridge.pick) nativePick('.html,.htm,text/html', loadHtmlFile);
   else $('fileIn').click();
 };
-$('fileIn').onchange = async (e) => {
-  const f = e.target.files[0]; if (!f) return;
+async function loadHtmlFile(f) {
+  if (!f) return;
   $('code').value = await f.text(); store.set('html', $('code').value);
   if (!$('name').value) setName(f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '));
   showPrev();
-};
+}
+$('fileIn').onchange = (e) => loadHtmlFile(e.target.files[0]);
 $('toApk').onclick = () => tab('apk');
 
 // ---------- dados do app ----------
@@ -178,16 +175,17 @@ function refreshSrc() {
 }
 
 $('icon').onclick = (e) => {
-  if (window.NativeBridge && NativeBridge.pick) { e.preventDefault(); nativePick('image/*', 'icon'); }
+  if (window.NativeBridge && NativeBridge.pick) { e.preventDefault(); nativePick('image/*', (f) => loadIconFile(f, null)); }
 };
-$('icon').onchange = async (e) => {
-  const f = e.target.files[0]; icons = null; $('iconPrev').style.display = 'none';
+async function loadIconFile(f, input) {
+  icons = null; $('iconPrev').style.display = 'none';
   if (!f) return;
   try {
     icons = await makeIcons(f);
     $('iconPrev').src = URL.createObjectURL(f); $('iconPrev').style.display = 'block';
-  } catch (err) { alert('Não consegui ler essa imagem. Tente um PNG ou JPG.'); e.target.value = ''; }
-};
+  } catch (err) { alert('Não consegui ler essa imagem. Tente um PNG ou JPG.'); if (input) input.value = ''; }
+}
+$('icon').onchange = (e) => loadIconFile(e.target.files[0], e.target);
 
 async function makeIcons(file) {
   const bmp = await createImageBitmap(file);

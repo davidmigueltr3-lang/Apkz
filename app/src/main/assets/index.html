@@ -372,9 +372,13 @@
             </div>
         </div>
 
+        <!-- Degradês de fade (substituem a máscara CSS, que pesava durante a gravação) -->
+        <div class="pointer-events-none absolute left-0 right-0 top-0 z-[15]" style="height: 6%; background: linear-gradient(to bottom, #000, rgba(0,0,0,0));"></div>
+        <div class="pointer-events-none absolute left-0 right-0 z-[15]" style="top: 46%; height: 4%; background: linear-gradient(to bottom, rgba(0,0,0,0), #000);"></div>
+
         <!-- ÁREA DE ROLAGEM DO TEXTO DO TELEPROMPTER -->
         <!-- Um toque nesta área alterna a visibilidade dos controles flutuantes -->
-        <div id="prompter-scroll-container" onclick="handleScreenTap(event)" class="w-full overflow-y-auto no-scrollbar relative z-10 cursor-pointer" style="height: 50%; flex: none; background: #000; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 92%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 92%, transparent 100%);">
+        <div id="prompter-scroll-container" onclick="handleScreenTap(event)" class="w-full overflow-y-auto no-scrollbar relative z-10 cursor-pointer" style="height: 50%; flex: none; background: #000; contain: strict;">
             <div id="prompter-mirror-wrapper" class="w-full min-h-full transition-transform duration-200">
                 <!-- Espaçamento superior para a primeira linha começar exatamente na Linha Guia -->
                 <div style="height: 30vh;"></div>
@@ -935,6 +939,12 @@
             }
         }
 
+        let scrollMax = 0;
+        window.addEventListener('resize', () => {
+            const c = document.getElementById('prompter-scroll-container');
+            scrollMax = c.scrollHeight - c.clientHeight;
+        });
+
         function startScrolling() {
             isPlaying = true;
             updatePlayButtonUI(true);
@@ -944,6 +954,7 @@
             const container = document.getElementById('prompter-scroll-container');
             exactScrollY = container.scrollTop;
             lastTimestamp = null;
+            scrollMax = container.scrollHeight - container.clientHeight;
 
             // Esconde painéis abertos
             document.getElementById('panel-appearance').classList.add('hidden');
@@ -980,7 +991,7 @@
                 container.scrollTop = exactScrollY;
 
                 // Verifica se chegou ao fim do roteiro
-                if (container.scrollTop + container.clientHeight >= container.scrollHeight - 2) {
+                if (exactScrollY >= scrollMax - 2) {
                     stopScrolling();
                     stopRecording();
                     toggleControlsVisibility(true);
@@ -1218,7 +1229,7 @@
         let camBusy = false;
 
         async function openCam(facing, deviceId) {
-            const size = { width: { ideal: 1920 }, height: { ideal: 1080 } };
+            const size = { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30, max: 30 } };
             const attempts = [];
             if (deviceId) attempts.push(Object.assign({ deviceId: { exact: deviceId } }, size));
             attempts.push(Object.assign({ facingMode: { exact: facing } }, size));
@@ -1373,9 +1384,9 @@ let torchOn = false;
                 return;
             }
 
-            const candidates = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
+            const candidates = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/webm;codecs=h264,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
             const mimeType = candidates.find(t => MediaRecorder.isTypeSupported(t)) || '';
-            const options = { videoBitsPerSecond: 5000000 };
+            const options = { videoBitsPerSecond: 5000000, audioBitsPerSecond: 128000 };
             if (mimeType) options.mimeType = mimeType;
 
             let recorder;

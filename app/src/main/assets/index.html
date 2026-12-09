@@ -309,15 +309,20 @@
         </div>
 
         <!-- Câmera: virar câmera e gravar vídeo (ficam na metade da câmera e escondem com os controles) -->
-        <div id="rec-controls" class="absolute left-3 right-3 z-30 flex items-center justify-between gap-2" style="top: calc(50% + 12px);">
-            <button onclick="flipCamera()" class="px-3 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-700 text-zinc-200 active:scale-95 text-xs font-bold flex items-center gap-1.5 shadow-lg" title="Alternar câmera frontal e traseira">
+        <div id="rec-controls" class="absolute left-3 right-3 z-30 flex flex-wrap items-center justify-between gap-2" style="top: calc(50% + 12px);">
+            <div class="flex items-center gap-2"><button onclick="flipCamera()" class="px-3 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-700 text-zinc-200 active:scale-95 text-xs font-bold flex items-center gap-1.5 shadow-lg" title="Alternar câmera frontal e traseira">
                 <span>🔄</span>
                 <span>Virar câmera</span>
             </button>
-            <button id="btn-rec" onclick="toggleRecording()" class="px-4 py-2.5 rounded-xl bg-rose-600 text-white active:scale-95 text-xs font-extrabold flex items-center gap-2 shadow-lg" title="Gravar vídeo com a câmera">
-                <span id="rec-dot" class="w-2.5 h-2.5 rounded-full bg-white"></span>
-                <span id="rec-label">Gravar vídeo</span>
+            <button id="btn-torch" onclick="toggleTorch()" class="px-3 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-700 text-zinc-200 active:scale-95 text-xs font-bold flex items-center gap-1.5 shadow-lg" title="Ligar ou desligar o flash">
+                <span>🔦</span>
+                <span>Flash</span>
             </button>
+            </div>
+            <div id="btn-rec" class="hidden px-4 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold flex items-center gap-2 shadow-lg pointer-events-none">
+                <span id="rec-dot" class="w-2.5 h-2.5 rounded-full bg-white"></span>
+                <span id="rec-label">Gravando 00:00</span>
+            </div>
         </div>
 
         <!-- Indicador de gravação (aparece só quando os controles estão escondidos) -->
@@ -880,6 +885,7 @@
 
             if (isPlaying) {
                 stopScrolling();
+                recPause();
             } else {
                 startWithCountdown();
             }
@@ -933,6 +939,7 @@
             isPlaying = true;
             updatePlayButtonUI(true);
             requestWakeLock();
+            recStartOrResume();
 
             const container = document.getElementById('prompter-scroll-container');
             exactScrollY = container.scrollTop;
@@ -975,6 +982,7 @@
                 // Verifica se chegou ao fim do roteiro
                 if (container.scrollTop + container.clientHeight >= container.scrollHeight - 2) {
                     stopScrolling();
+                    stopRecording();
                     toggleControlsVisibility(true);
                     return;
                 }
@@ -985,6 +993,7 @@
         }
 
         function resetPrompter() {
+            stopRecording();
             stopScrolling();
             cancelCountdown();
             const container = document.getElementById('prompter-scroll-container');
@@ -1196,7 +1205,8 @@
         let camFacing = 'user'; // 'user' = frontal, 'environment' = traseira
         let mediaRecorder = null;
         let recChunks = [];
-        let recStartedAt = 0;
+        let recElapsed = 0;
+        let recSegmentStart = 0;
         let recTimerId = null;
 
         function formatRecTime(ms) {
@@ -1290,6 +1300,8 @@
                 camStream.getTracks().forEach((t) => t.stop());
                 camStream = null;
             }
+            torchOn = false;
+            updateTorchUI();
             const video = document.getElementById('cam-preview');
             video.srcObject = null;
             video.classList.add('hidden');
@@ -1297,8 +1309,8 @@
 
         async function flipCamera() {
             if (camBusy) return;
-            if (mediaRecorder && mediaRecorder.state === 'recording') {
-                showToast('Pare a gravação para virar a câmera');
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                showToast('Não dá para virar a câmera durante a gravação');
                 return;
             }
             camBusy = true;
@@ -1315,6 +1327,32 @@
                 showToast(camFacing === 'user' ? 'Câmera frontal' : 'Câmera traseira');
             }
             camBusy = false;
+        }
+
+let torchOn = false;
+
+        function updateTorchUI() {
+            const b = document.getElementById('btn-torch');
+            ['bg-amber-500', 'text-zinc-950', 'border-amber-400'].forEach((c) => b.classList.toggle(c, torchOn));
+            ['bg-zinc-900/90', 'text-zinc-200', 'border-zinc-700'].forEach((c) => b.classList.toggle(c, !torchOn));
+        }
+
+        // O flash (lanterna) só existe na câmera traseira e depende do aparelho
+        async function toggleTorch() {
+            const track = camStream && camStream.getVideoTracks()[0];
+            if (!track) { showToast('A câmera não está ativa'); return; }
+            const caps = track.getCapabilities ? track.getCapabilities() : {};
+            if (!caps.torch) {
+                showToast(camFacing === 'user' ? 'A câmera frontal não tem flash. Vire para a traseira.' : 'Este aparelho não permite ligar o flash pelo app');
+                return;
+            }
+            try {
+                await track.applyConstraints({ advanced: [{ torch: !torchOn }] });
+                torchOn = !torchOn;
+                updateTorchUI();
+            } catch (e) {
+                showToast('Não consegui ligar o flash');
+            }
         }
 
         function toggleRecording() {
@@ -1356,7 +1394,8 @@
             recorder.onstop = () => finishRecording(recorder);
             recorder.start(1000);
 
-            recStartedAt = Date.now();
+            recElapsed = 0;
+            recSegmentStart = Date.now();
             document.body.classList.add('is-recording');
             updateRecUI(true);
             recTimerId = setInterval(updateRecTimer, 500);
@@ -1369,22 +1408,36 @@
         }
 
         function updateRecTimer() {
-            const t = formatRecTime(Date.now() - recStartedAt);
-            document.getElementById('rec-label').textContent = 'Parar ' + t;
+            const t = formatRecTime(getRecMs());
+            document.getElementById('rec-label').textContent = (recSegmentStart ? 'Gravando ' : 'Pausado ') + t;
             document.getElementById('rec-indicator-time').textContent = t;
         }
 
+        function getRecMs() {
+            return recElapsed + (recSegmentStart ? Date.now() - recSegmentStart : 0);
+        }
+
         function updateRecUI(recording) {
-            const dot = document.getElementById('rec-dot');
-            const label = document.getElementById('rec-label');
-            if (recording) {
-                dot.classList.remove('rounded-full');
-                dot.classList.add('rounded-sm', 'animate-pulse');
-                label.textContent = 'Parar 00:00';
-            } else {
-                dot.classList.add('rounded-full');
-                dot.classList.remove('rounded-sm', 'animate-pulse');
-                label.textContent = 'Gravar vídeo';
+            document.getElementById('btn-rec').classList.toggle('hidden', !recording);
+            document.getElementById('rec-dot').classList.toggle('animate-pulse', recording);
+            if (recording) document.getElementById('rec-label').textContent = 'Gravando 00:00';
+        }
+
+        // A gravação acompanha o texto: começa quando ele começa a andar e pausa quando ele pausa
+        function recStartOrResume() {
+            if (mediaRecorder && mediaRecorder.state === 'paused') {
+                mediaRecorder.resume();
+                recSegmentStart = Date.now();
+            } else if (!mediaRecorder && camStream) {
+                startRecording();
+            }
+        }
+
+        function recPause() {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.pause();
+                recElapsed += Date.now() - recSegmentStart;
+                recSegmentStart = 0;
             }
         }
 
@@ -1397,7 +1450,9 @@
             updateRecUI(false);
             if (mediaRecorder === recorder) mediaRecorder = null;
 
-            const duration = Date.now() - recStartedAt;
+            const duration = getRecMs();
+            recElapsed = 0;
+            recSegmentStart = 0;
             const type = recorder.mimeType || 'video/webm';
             const blob = new Blob(recChunks, { type: type });
             recChunks = [];

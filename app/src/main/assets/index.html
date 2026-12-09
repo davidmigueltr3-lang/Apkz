@@ -1,1524 +1,475 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="dark">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#09090b">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Teleprompter Pro Studio</title>
-    
-    <!-- Tailwind CSS para agilidade, layout responsivo e design system moderno -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-
-    <style>
-        /* Estilos customizados para garantir suavidade de rolagem, zero dependências quebradas offline e estética de estúdio */
-        * {
-            -webkit-tap-highlight-color: transparent;
-            box-sizing: border-box;
-        }
-
-        body {
-            background-color: #09090b;
-            color: #fafafa;
-            overscroll-behavior-y: none;
-            user-select: none;
-        }
-
-        /* Permitir seleção apenas no editor de texto */
-        textarea {
-            user-select: text;
-            -webkit-user-select: text;
-        }
-
-        /* Esconder barras de rolagem mantendo funcionalidade */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-
-        /* Estilos dos Badges de Atuação no Modo Teleprompter */
-        .cue-enfase {
-            color: #facc15; /* Amarelo vibrante */
-            background: rgba(250, 204, 21, 0.16);
-            border-bottom: 3px solid #f59e0b;
-            padding: 0 6px;
-            border-radius: 6px;
-            font-weight: 800;
-        }
-
-        .cue-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.35em;
-            font-size: 0.58em;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            padding: 0.2em 0.65em;
-            border-radius: 9999px;
-            vertical-align: middle;
-            margin: 0 0.25em;
-            line-height: 1.2;
-            transform: translateY(-0.08em);
-        }
-
-        .cue-gesto {
-            background-color: rgba(59, 130, 246, 0.25);
-            color: #60a5fa;
-            border: 2px solid #3b82f6;
-        }
-
-        .cue-olhar {
-            background-color: rgba(16, 185, 129, 0.25);
-            color: #34d399;
-            border: 2px solid #10b981;
-        }
-
-        .cue-pausa {
-            background-color: rgba(244, 63, 94, 0.25);
-            color: #fb7185;
-            border: 2px solid #f43f5e;
-        }
-
-        /* Espelhamento para uso em vidro refletor (Beam Splitter) */
-        .mirror-x {
-            transform: scaleX(-1);
-        }
-        .mirror-y {
-            transform: scaleY(-1);
-        }
-        .mirror-xy {
-            transform: scale(-1, -1);
-        }
-
-        /* Sliders estilizados para toque fácil com o polegar */
-        input[type=range] {
-            -webkit-appearance: none;
-            background: transparent;
-        }
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            height: 24px;
-            width: 24px;
-            border-radius: 50%;
-            background: #f59e0b;
-            cursor: pointer;
-            margin-top: -9px;
-            box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
-        }
-        input[type=range]::-webkit-slider-runnable-track {
-            width: 100%;
-            height: 6px;
-            cursor: pointer;
-            background: #27272a;
-            border-radius: 999px;
-        }
-
-        /* Animação suave do painel de controles */
-        .controls-transition {
-            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
-        }
-        .controls-hidden-bottom {
-            transform: translateY(100%);
-            opacity: 0;
-            pointer-events: none;
-        }
-        .controls-hidden-top {
-            transform: translateY(-100%);
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        /* Câmera ao fundo do teleprompter e indicador de gravação */
-        #cam-preview.cam-mirrored {
-            transform: scaleX(-1);
-        }
-        #rec-indicator {
-            display: none;
-        }
-        body.is-recording #prompter-top-bar.controls-hidden-top ~ #rec-indicator {
-            display: flex;
-        }
-        #prompter-top-bar.controls-hidden-top ~ #rec-controls { opacity: 0; pointer-events: none; }
-        #rec-controls { transition: opacity .25s ease; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#09090b">
+<title>Estúdio APK</title>
+<style>
+*{-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+:root{color-scheme:dark;--bg:#09090b;--p:#18181b;--l:#27272a;--l2:#3f3f46;--t:#fafafa;--m:#a1a1aa;--a:#f59e0b;--r:#fb7185;--g:#34d399}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(24,24,27,.9);border-bottom:1px solid var(--l);position:sticky;top:0;z-index:5}
+.logo{width:36px;height:36px;border-radius:12px;background:var(--a);color:#09090b;display:grid;place-items:center;font-weight:900}
+h1{font-size:1rem;margin:0;line-height:1.2}header small{color:var(--m);font-size:.72rem}
+main{max-width:640px;margin:0 auto;padding:14px 16px 60px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;padding:10px;border-radius:12px;border:1px solid var(--l);background:var(--p);color:var(--m);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+.tab.on{background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.4);color:#fcd34d}
+section{display:none}section.on{display:block}
+label{display:block;font-size:.72rem;font-weight:700;color:var(--m);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px}
+input,textarea,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--l);background:var(--p);color:var(--t);font:inherit}
+textarea{min-height:120px;resize:vertical}textarea.code{min-height:200px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+.btn{padding:12px 16px;border-radius:12px;border:0;font:inherit;font-weight:800;font-size:.85rem;cursor:pointer;background:var(--l);color:#e4e4e7}
+.btn:active{transform:scale(.96)}.btn:disabled{opacity:.5}
+.btn.pri{background:var(--a);color:#09090b;box-shadow:0 6px 18px rgba(245,158,11,.25)}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.row .btn{flex:1}
+small.h{display:block;color:var(--m);font-size:.78rem;margin-top:5px}
+.card{background:var(--p);border:1px solid var(--l);border-radius:14px;padding:12px;margin-top:14px}
+iframe{width:100%;height:340px;border:1px solid var(--l);border-radius:12px;background:#fff;margin-top:12px}
+#log{font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+#log .ok{color:var(--g)}#log .bad{color:var(--r)}#log .wait{color:var(--a)}
+#iconPrev{width:56px;height:56px;border-radius:12px;display:none;margin-top:8px;border:1px solid var(--l2)}
+.warn{color:var(--a);font-size:.8rem;margin-top:8px}
+a.lnk{color:#fcd34d;font-weight:700}
+ol.h{color:var(--m);font-size:.82rem;padding-left:20px;margin:8px 0 0}ol.h li{margin-bottom:6px}
+body.mob main{max-width:480px}
+body.pc main{max-width:1120px;min-width:900px}
+body.pc #s-criar.on{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start}
+body.pc iframe{height:520px}
+body.pc #s-apk,body.pc #s-cfg{max-width:640px;margin:0 auto}
+</style>
 </head>
-<body class="h-screen w-screen overflow-hidden flex flex-col font-sans antialiased">
-
-    <!-- ===================================================================== -->
-    <!-- TELA 1: MODO EDITOR (Preparação do Roteiro e Marcações de Atuação)    -->
-    <!-- ===================================================================== -->
-    <div id="editor-view" class="flex flex-col h-full w-full max-w-3xl mx-auto bg-zinc-950">
-        
-        <!-- Cabeçalho Superior -->
-        <header class="flex items-center justify-between px-4 py-3 bg-zinc-900/90 border-b border-zinc-800 shrink-0">
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center text-zinc-950 font-black shadow-lg shadow-amber-500/20">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="text-base font-bold leading-tight text-white">Teleprompter Pro</h1>
-                    <p class="text-[11px] text-zinc-400" id="save-status">Salvo automaticamente</p>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-2">
-                <!-- Botão Meus Roteiros -->
-                <button onclick="openScriptsModal()" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-200 text-xs font-semibold flex items-center gap-1.5 transition">
-                    <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
-                    </svg>
-                    <span>Roteiros</span>
-                </button>
-
-                <!-- Botão Principal: Ir para Teleprompter -->
-                <button onclick="enterPrompterMode()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-zinc-950 text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-lg shadow-amber-500/25 transition">
-                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                        <path d="M8 5v14l11-7z"/>
-                    </svg>
-                    <span>GRAVAR</span>
-                </button>
-            </div>
-        </header>
-
-        <!-- Barra de Título do Roteiro + Tempo Estimado -->
-        <div class="px-4 py-2.5 bg-zinc-900/40 border-b border-zinc-800/80 flex items-center justify-between gap-3 shrink-0">
-            <input type="text" id="script-title" placeholder="Título do vídeo (ex: Dicas de Produtividade)..." 
-                class="bg-transparent text-sm sm:text-base font-semibold text-white placeholder-zinc-500 focus:outline-none w-full"
-                oninput="autoSaveCurrentScript()">
-            <div class="shrink-0 flex items-center gap-1.5 text-[11px] font-medium text-zinc-400 bg-zinc-900 px-2.5 py-1 rounded-lg border border-zinc-800">
-                <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span id="reading-time">~0 min</span>
-            </div>
-        </div>
-
-        <!-- Barra de Ferramentas de Marcação de Atuação (Touch-friendly) -->
-        <div class="px-3 py-2 bg-zinc-900 border-b border-zinc-800 shrink-0">
-            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-                <!-- Botão Ênfase -->
-                <button type="button" onclick="applyCue('enfase')" class="shrink-0 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 active:scale-95 text-xs font-bold flex items-center gap-1.5">
-                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-                    <span>*ÊNFASE*</span>
-                </button>
-
-                <!-- Botão Gesto / Mãos -->
-                <button type="button" onclick="applyCue('gesto')" class="shrink-0 px-3 py-2 rounded-xl bg-blue-500/15 border border-blue-500/40 text-blue-300 active:scale-95 text-xs font-bold flex items-center gap-1.5">
-                    <span>✋</span>
-                    <span>[GESTO / MÃOS]</span>
-                </button>
-
-                <!-- Botão Olhar Câmera -->
-                <button type="button" onclick="applyCue('olhar')" class="shrink-0 px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 active:scale-95 text-xs font-bold flex items-center gap-1.5">
-                    <span>👁️</span>
-                    <span>[OLHAR CÂMERA]</span>
-                </button>
-
-                <!-- Botão Pausa -->
-                <button type="button" onclick="applyCue('pausa')" class="shrink-0 px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 active:scale-95 text-xs font-bold flex items-center gap-1.5">
-                    <span>⏸️</span>
-                    <span>[PAUSA]</span>
-                </button>
-            </div>
-            <p class="text-[11px] text-zinc-400 mt-1 px-1">
-                💡 <strong class="text-zinc-300">Dica:</strong> Selecione uma palavra e toque em <span class="text-amber-400 font-semibold">*ÊNFASE*</span> (ou digite <code class="text-amber-300">*palavra*</code>) para destacar a entonação.
-            </p>
-        </div>
-
-        <!-- Área Principal de Texto do Roteiro -->
-        <div class="flex-1 relative flex flex-col p-3 sm:p-4 overflow-hidden">
-            <textarea id="script-editor" 
-                placeholder="Cole ou escreva seu roteiro aqui...&#10;&#10;Exemplo:&#10;[OLHAR CÂMERA] Olá pessoal! Hoje eu vou revelar *três segredos* que mudaram completamente a minha rotina. [PAUSA]&#10;&#10;[GESTO] Preste muita atenção no segundo ponto, porque é onde a maioria das pessoas erra..."
-                class="w-full h-full bg-zinc-900/50 border border-zinc-800/90 rounded-2xl p-4 text-base sm:text-lg text-zinc-100 placeholder-zinc-600 leading-relaxed focus:outline-none focus:border-amber-500/60 resize-none"
-                oninput="handleEditorInput()"></textarea>
-        </div>
-
-        <!-- Rodapé Rápido do Editor -->
-        <div class="px-4 py-2.5 bg-zinc-900/90 border-t border-zinc-800 flex items-center justify-between text-xs text-zinc-400 shrink-0">
-            <button onclick="clearEditorPrompt()" class="text-zinc-400 hover:text-rose-400 py-1 px-2 rounded-lg transition">
-                Limpar texto
-            </button>
-            <span id="word-count">0 palavras</span>
-            <button onclick="saveNewVersion()" class="text-amber-400 hover:text-amber-300 font-semibold py-1 px-2 rounded-lg transition">
-                + Salvar Cópia
-            </button>
-        </div>
-    </div>
-
-
-    <!-- ===================================================================== -->
-    <!-- TELA 2: MODO TELEPROMPTER (Fundo Preto Puro, Alto Contraste e HUD)    -->
-    <!-- ===================================================================== -->
-    <div id="prompter-view" class="hidden fixed inset-0 bg-black z-40 flex flex-col select-none">
-
-        <!-- Câmera ao fundo (pré-visualização e fonte da gravação) -->
-        <video id="cam-preview" onclick="handleScreenTap(event)" class="hidden absolute left-0 right-0 bottom-0 w-full object-cover z-0" style="height: 50%; border-top: 2px solid #3f3f46;" autoplay muted playsinline></video>
-        
-        <!-- Barra Superior Flutuante (Voltar, Espelho, Margem, Fonte) -->
-        <div id="prompter-top-bar" class="controls-transition absolute top-0 left-0 right-0 z-30 bg-gradient-to-b from-black via-black/90 to-transparent pt-3 pb-6 px-3 flex items-center justify-between gap-2">
-            <!-- Voltar ao Editor -->
-            <button onclick="exitPrompterMode()" class="px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-zinc-200 active:scale-95 text-xs font-bold flex items-center gap-1.5 shadow-lg">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-                </svg>
-                <span>Editar</span>
-            </button>
-
-            <!-- Controles Rápidos de Tela -->
-            <div class="flex items-center gap-1.5">
-                <!-- Botão Tamanho da Fonte -->
-                <button onclick="togglePanel('panel-appearance')" class="px-3 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-zinc-200 active:scale-95 text-xs font-bold flex items-center gap-1" title="Fonte e Margens">
-                    <span class="text-amber-400 font-black">Aa</span>
-                    <span id="badge-font-size">44px</span>
-                </button>
-
-                <!-- Botão Espelho -->
-                <button onclick="cycleMirrorMode()" id="btn-mirror" class="px-3 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-zinc-200 active:scale-95 text-xs font-bold flex items-center gap-1" title="Espelhar Texto">
-                    <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-                    </svg>
-                    <span id="badge-mirror">Normal</span>
-                </button>
-
-                <!-- Botão Contagem Regressiva -->
-                <button onclick="cycleCountdownSetting()" class="px-3 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-zinc-200 active:scale-95 text-xs font-bold flex items-center gap-1" title="Timer antes de iniciar">
-                    <span>⏱️</span>
-                    <span id="badge-countdown">3s</span>
-                </button>
-            </div>
-
-        </div>
-
-        <!-- Câmera: virar câmera e gravar vídeo (ficam na metade da câmera e escondem com os controles) -->
-        <div id="rec-controls" class="absolute left-3 right-3 z-30 flex flex-wrap items-center justify-between gap-2" style="top: calc(50% + 12px);">
-            <div class="flex items-center gap-2"><button onclick="flipCamera()" class="px-3 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-700 text-zinc-200 active:scale-95 text-xs font-bold flex items-center gap-1.5 shadow-lg" title="Alternar câmera frontal e traseira">
-                <span>🔄</span>
-                <span>Virar câmera</span>
-            </button>
-            <button id="btn-torch" onclick="toggleTorch()" class="px-3 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-700 text-zinc-200 active:scale-95 text-xs font-bold flex items-center gap-1.5 shadow-lg" title="Ligar ou desligar o flash">
-                <span>🔦</span>
-                <span>Flash</span>
-            </button>
-            </div>
-            <div id="btn-rec" class="hidden px-4 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold flex items-center gap-2 shadow-lg pointer-events-none">
-                <span id="rec-dot" class="w-2.5 h-2.5 rounded-full bg-white"></span>
-                <span id="rec-label">Gravando 00:00</span>
-            </div>
-        </div>
-
-        <!-- Indicador de gravação (aparece só quando os controles estão escondidos) -->
-        <div id="rec-indicator" style="top: calc(50% + 12px);" class="absolute right-3 z-30 items-center gap-1.5 bg-black/60 px-2.5 py-1 rounded-full text-[11px] font-bold text-rose-400 pointer-events-none">
-            <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-            <span id="rec-indicator-time">00:00</span>
-        </div>
-
-        <!-- Painel Expansível de Aparência (Tamanho da Fonte e Largura/Margem Lateral) -->
-        <div id="panel-appearance" class="hidden absolute top-16 left-3 right-3 max-w-md mx-auto z-40 bg-zinc-900/95 backdrop-blur-md border border-zinc-700 rounded-2xl p-4 shadow-2xl">
-            <div class="flex justify-between items-center mb-3">
-                <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Ajuste Visual de Leitura</span>
-                <button onclick="togglePanel('panel-appearance')" class="text-zinc-400 hover:text-white text-xs font-bold px-2 py-1">Fechar ✕</button>
-            </div>
-            
-            <!-- Ajuste Tamanho da Letra -->
-            <div class="mb-4">
-                <div class="flex justify-between text-xs mb-1.5">
-                    <span class="text-zinc-300 font-medium">Tamanho da Letra</span>
-                    <span class="text-amber-400 font-bold" id="label-font-size">44px</span>
-                </div>
-                <input type="range" id="slider-font-size" min="24" max="90" value="44" class="w-full" oninput="updateFontSize(this.value)">
-            </div>
-
-            <!-- Ajuste de Margem Lateral (Evita movimento horizontal dos olhos) -->
-            <div>
-                <div class="flex justify-between text-xs mb-1.5">
-                    <span class="text-zinc-300 font-medium">Margem Lateral (Estreitar Coluna)</span>
-                    <span class="text-amber-400 font-bold" id="label-margin">6%</span>
-                </div>
-                <input type="range" id="slider-margin" min="2" max="28" value="6" class="w-full" oninput="updateSideMargin(this.value)">
-                <p class="text-[11px] text-zinc-400 mt-1.5">Colunas mais estreitas evitam que seus olhos fiquem correndo de um lado para o outro na gravação.</p>
-            </div>
-        </div>
-
-        <!-- LINHA GUIA CENTRAL TRANSLÚCIDA (Altura ideal dos olhos próxima à lente) -->
-        <div id="reading-guide" class="pointer-events-none absolute left-0 right-0 z-20 flex items-center justify-between" style="top: 14%; height: 96px; transform: translateY(-50%);">
-            <!-- Indicador Esquerdo -->
-            <div class="w-3 sm:w-5 h-10 bg-amber-500/80 rounded-r-full shadow-[0_0_15px_rgba(245,158,11,0.8)] flex items-center justify-center">
-                <div class="w-0 h-0 border-t-[5px] border-t-transparent border-b-[5px] border-b-transparent border-l-[6px] border-l-black ml-0.5"></div>
-            </div>
-            <!-- Faixa Translúcida -->
-            <div class="flex-1 h-full bg-amber-500/[0.07] border-y border-amber-500/30"></div>
-            <!-- Indicador Direito -->
-            <div class="w-3 sm:w-5 h-10 bg-amber-500/80 rounded-l-full shadow-[0_0_15px_rgba(245,158,11,0.8)] flex items-center justify-center">
-                <div class="w-0 h-0 border-t-[5px] border-t-transparent border-b-[5px] border-b-transparent border-r-[6px] border-r-black mr-0.5"></div>
-            </div>
-        </div>
-
-        <!-- Degradês de fade (substituem a máscara CSS, que pesava durante a gravação) -->
-        <div class="pointer-events-none absolute left-0 right-0 top-0 z-[15]" style="height: 6%; background: linear-gradient(to bottom, #000, rgba(0,0,0,0));"></div>
-        <div class="pointer-events-none absolute left-0 right-0 z-[15]" style="top: 46%; height: 4%; background: linear-gradient(to bottom, rgba(0,0,0,0), #000);"></div>
-
-        <!-- ÁREA DE ROLAGEM DO TEXTO DO TELEPROMPTER -->
-        <!-- Um toque nesta área alterna a visibilidade dos controles flutuantes -->
-        <div id="prompter-scroll-container" onclick="handleScreenTap(event)" class="w-full overflow-y-auto no-scrollbar relative z-10 cursor-pointer" style="height: 50%; flex: none; background: #000; contain: strict;">
-            <div id="prompter-mirror-wrapper" class="w-full min-h-full transition-transform duration-200">
-                <!-- Espaçamento superior para a primeira linha começar exatamente na Linha Guia -->
-                <div style="height: 30vh;"></div>
-                
-                <!-- Conteúdo Renderizado do Roteiro -->
-                <div id="prompter-content" 
-                     class="text-white font-bold leading-[1.45] tracking-normal break-words mx-auto transition-all duration-150"
-                     style="font-size: 44px; padding-left: 6%; padding-right: 6%;">
-                </div>
-
-                <!-- Espaçamento inferior amplo para o final do roteiro subir até a linha guia -->
-                <div class="flex flex-col items-center justify-center text-zinc-600 pt-16" style="height: 75vh;">
-                    <span class="text-sm uppercase tracking-widest font-bold border border-zinc-800 px-4 py-1.5 rounded-full">Fim do Roteiro</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- OVERLAY DE CONTAGEM REGRESSIVA (3, 2, 1...) -->
-        <div id="countdown-overlay" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center pointer-events-none">
-            <div id="countdown-number" class="text-9xl font-black text-amber-500 drop-shadow-[0_0_30px_rgba(245,158,11,0.6)] animate-pulse">3</div>
-            <p class="text-zinc-300 text-base font-semibold mt-4 tracking-wide uppercase">Olhe para a câmera...</p>
-        </div>
-
-        <!-- BARRA INFERIOR FLUTUANTE (Play/Pause, Velocidade, Reiniciar) -->
-        <div id="prompter-bottom-bar" class="controls-transition absolute bottom-0 left-0 right-0 z-30 bg-gradient-to-t from-black via-black/95 to-transparent pt-8 pb-5 px-4">
-            <div class="max-w-lg mx-auto flex flex-col gap-3.5">
-                
-                <!-- Linha 1: Controle de Velocidade Preciso -->
-                <div class="flex items-center gap-3 bg-zinc-900/90 border border-zinc-800 px-3 py-2 rounded-2xl">
-                    <button onclick="changeSpeed(-5)" class="w-10 h-10 rounded-xl bg-zinc-800 active:bg-zinc-700 text-white font-black text-xl flex items-center justify-center shrink-0" aria-label="Diminuir velocidade">
-                        −
-                    </button>
-                    
-                    <div class="flex-1 flex flex-col">
-                        <div class="flex justify-between text-[11px] font-bold text-zinc-400 mb-1">
-                            <span>VELOCIDADE</span>
-                            <span class="text-amber-400 font-extrabold" id="speed-display">35</span>
-                        </div>
-                        <input type="range" id="slider-speed" min="5" max="150" value="35" class="w-full" oninput="setSpeed(this.value)">
-                    </div>
-
-                    <button onclick="changeSpeed(5)" class="w-10 h-10 rounded-xl bg-zinc-800 active:bg-zinc-700 text-white font-black text-xl flex items-center justify-center shrink-0" aria-label="Aumentar velocidade">
-                        +
-                    </button>
-                </div>
-
-                <!-- Linha 2: Botões Principais de Ação (Reiniciar, Play/Pause Grande, Ocultar HUD) -->
-                <div class="flex items-center justify-between gap-3">
-                    <!-- Reiniciar ao Topo -->
-                    <button onclick="resetPrompter()" class="h-14 px-4 rounded-2xl bg-zinc-900 border border-zinc-800 active:scale-95 text-zinc-200 font-bold text-xs flex flex-col items-center justify-center gap-0.5 shrink-0">
-                        <svg class="w-5 h-5 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                        </svg>
-                        <span>Topo</span>
-                    </button>
-
-                    <!-- BOTÃO PLAY / PAUSE GIGANTE (Fácil de acertar sem olhar) -->
-                    <button id="btn-play-pause" onclick="togglePlayPause()" class="flex-1 h-14 rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-zinc-950 font-black text-lg flex items-center justify-center gap-2.5 shadow-xl shadow-amber-500/25 transition">
-                        <svg id="icon-play" class="w-7 h-7 fill-current" viewBox="0 0 24 24">
-                            <path d="M8 5v14l11-7z"/>
-                        </svg>
-                        <svg id="icon-pause" class="w-7 h-7 fill-current hidden" viewBox="0 0 24 24">
-                            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
-                        </svg>
-                        <span id="text-play-pause">INICIAR</span>
-                    </button>
-
-                    <!-- Ocultar Controles -->
-                    <button onclick="toggleControlsVisibility(false)" class="h-14 px-4 rounded-2xl bg-zinc-900 border border-zinc-800 active:scale-95 text-zinc-200 font-bold text-xs flex flex-col items-center justify-center gap-0.5 shrink-0">
-                        <svg class="w-5 h-5 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-                        </svg>
-                        <span>Ocultar</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Indicador discreto quando a tela está limpa -->
-        <div id="tap-hint" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none bg-zinc-900/70 text-zinc-400 text-[11px] px-3 py-1 rounded-full border border-zinc-800/80">
-            Toque na tela para mostrar controles
-        </div>
-    </div>
-
-
-    <!-- ===================================================================== -->
-    <!-- MODAL: GERENCIADOR DE ROTEIROS SALVOS (LocalStorage)                  -->
-    <!-- ===================================================================== -->
-    <div id="scripts-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-zinc-900 border-t sm:border border-zinc-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[85vh] flex flex-col shadow-2xl">
-            <div class="p-4 border-b border-zinc-800 flex items-center justify-between">
-                <h2 class="text-base font-bold text-white flex items-center gap-2">
-                    <span>📂</span> Meus Roteiros Salvos
-                </h2>
-                <button onclick="closeScriptsModal()" class="w-8 h-8 rounded-full bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center font-bold">✕</button>
-            </div>
-            
-            <div class="p-3 border-b border-zinc-800/60 bg-zinc-950/40">
-                <button onclick="createNewBlankScript()" class="w-full py-2.5 px-4 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-400 font-bold text-sm hover:bg-amber-500/25 transition flex items-center justify-center gap-2">
-                    <span>+ Criar Novo Roteiro em Branco</span>
-                </button>
-            </div>
-
-            <div id="saved-scripts-list" class="p-3 overflow-y-auto space-y-2 flex-1">
-                <!-- Lista renderizada via JS -->
-            </div>
-        </div>
-    </div>
-
-
-    <!-- ===================================================================== -->
-    <!-- MODAL DE CONFIRMAÇÃO PERSONALIZADO (Substitui alert/confirm nativos)  -->
-    <!-- ===================================================================== -->
-    <div id="custom-dialog" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-zinc-900 border border-zinc-700 w-full max-w-sm rounded-2xl p-5 shadow-2xl">
-            <h3 id="dialog-title" class="text-base font-bold text-white mb-2">Confirmação</h3>
-            <p id="dialog-message" class="text-sm text-zinc-300 mb-5 leading-relaxed">Tem certeza?</p>
-            <div class="flex justify-end gap-2.5">
-                <button id="dialog-cancel" class="px-4 py-2 rounded-xl bg-zinc-800 text-zinc-300 text-sm font-semibold">Cancelar</button>
-                <button id="dialog-confirm" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-bold">Confirmar</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Toast de Feedback Rápido -->
-    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-zinc-800 text-white border border-zinc-700 px-4 py-2 rounded-full text-xs font-semibold shadow-xl">
-        Mensagem
-    </div>
-
-
-    <!-- ===================================================================== -->
-    <!-- LÓGICA DO APLICATIVO (JavaScript Puro, Zero Dependências Externas)    -->
-    <!-- ===================================================================== -->
-    <script>
-        // ==========================================
-        // 1. ESTADO GLOBAL E CONFIGURAÇÕES
-        // ==========================================
-        const STORAGE_KEY_SCRIPTS = 'teleprompter_pro_scripts_v1';
-        const STORAGE_KEY_ACTIVE_ID = 'teleprompter_pro_active_id_v1';
-        const STORAGE_KEY_SETTINGS = 'teleprompter_pro_settings_v1';
-
-        let scripts = [];
-        let activeScriptId = null;
-
-        // Configurações do Teleprompter
-        let settings = {
-            speed: 35,          // Pixels por segundo (aproximado)
-            fontSize: 44,       // px (24 a 90)
-            sideMargin: 6,      // % (2 a 28)
-            countdown: 3,       // 0, 3 ou 5 segundos
-            mirrorMode: 0       // 0: Normal, 1: Horizontal, 2: Vertical, 3: Ambos
-        };
-
-        // Controle de Animação e Rolagem (requestAnimationFrame)
-        let isPlaying = false;
-        let isCountingDown = false;
-        let countdownTimer = null;
-        let animationFrameId = null;
-        let lastTimestamp = null;
-        let exactScrollY = 0; // Posição sub-pixel para rolagem ultra suave em velocidades baixas
-        let controlsVisible = true;
-        let wakeLock = null;
-
-        // Roteiro de Exemplo Inicial para primeira abertura
-        const DEFAULT_SCRIPT = {
-            id: 'default-welcome',
-            title: 'Roteiro Exemplo - Apresentação',
-            updatedAt: Date.now(),
-            content: `[OLHAR CÂMERA] Olá! Seja muito bem-vindo ao seu novo estúdio de gravação no celular. [PAUSA]\n\nCom este teleprompter, você pode colocar este aparelho bem ao lado da lente da câmera do outro celular e ler com *total naturalidade*.\n\n[GESTO] Use as marcações coloridas para lembrar exatamente quando gesticular com as mãos, quando fazer uma pausa dramática [PAUSA] ou quando dar *mais intensidade* na sua voz!\n\nToque no botão iniciar abaixo, ajuste a velocidade ideal para a sua fala e *arrase na gravação*!`
-        };
-
-        // ==========================================
-        // 2. INICIALIZAÇÃO E PERSISTÊNCIA
-        // ==========================================
-        window.addEventListener('DOMContentLoaded', () => {
-            loadSettings();
-            loadScripts();
-            applySettingsToUI();
-            updateEditorStats();
-        });
-
-        function loadSettings() {
-            try {
-                const saved = localStorage.getItem(STORAGE_KEY_SETTINGS);
-                if (saved) {
-                    settings = { ...settings, ...JSON.parse(saved) };
-                }
-            } catch (e) {
-                console.warn('Erro ao carregar configurações:', e);
-            }
-        }
-
-        function saveSettings() {
-            try {
-                localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
-            } catch (e) {
-                console.warn('Erro ao salvar configurações:', e);
-            }
-        }
-
-        function loadScripts() {
-            try {
-                const savedScripts = localStorage.getItem(STORAGE_KEY_SCRIPTS);
-                const savedActiveId = localStorage.getItem(STORAGE_KEY_ACTIVE_ID);
-
-                if (savedScripts) {
-                    scripts = JSON.parse(savedScripts);
-                }
-
-                if (!Array.isArray(scripts) || scripts.length === 0) {
-                    scripts = [DEFAULT_SCRIPT];
-                }
-
-                const found = scripts.find(s => s.id === savedActiveId);
-                activeScriptId = found ? found.id : scripts[0].id;
-
-                loadActiveScriptIntoEditor();
-            } catch (e) {
-                scripts = [DEFAULT_SCRIPT];
-                activeScriptId = DEFAULT_SCRIPT.id;
-                loadActiveScriptIntoEditor();
-            }
-        }
-
-        function loadActiveScriptIntoEditor() {
-            const current = scripts.find(s => s.id === activeScriptId);
-            if (!current) return;
-            document.getElementById('script-title').value = current.title;
-            document.getElementById('script-editor').value = current.content;
-            updateEditorStats();
-        }
-
-        function autoSaveCurrentScript() {
-            const titleEl = document.getElementById('script-title');
-            const editorEl = document.getElementById('script-editor');
-            const statusEl = document.getElementById('save-status');
-
-            const index = scripts.findIndex(s => s.id === activeScriptId);
-            if (index !== -1) {
-                scripts[index].title = titleEl.value.trim() || 'Roteiro sem título';
-                scripts[index].content = editorEl.value;
-                scripts[index].updatedAt = Date.now();
-            }
-
-            try {
-                localStorage.setItem(STORAGE_KEY_SCRIPTS, JSON.stringify(scripts));
-                localStorage.setItem(STORAGE_KEY_ACTIVE_ID, activeScriptId);
-                statusEl.textContent = 'Salvo agora ✓';
-                statusEl.classList.add('text-emerald-400');
-                setTimeout(() => {
-                    statusEl.textContent = 'Salvo automaticamente';
-                    statusEl.classList.remove('text-emerald-400');
-                }, 1500);
-            } catch (e) {
-                statusEl.textContent = 'Erro ao salvar localmente';
-            }
-        }
-
-        function saveNewVersion() {
-            const title = document.getElementById('script-title').value.trim() || 'Roteiro';
-            const content = document.getElementById('script-editor').value;
-            const newScript = {
-                id: 'script-' + Date.now(),
-                title: title + ' (Cópia)',
-                content: content,
-                updatedAt: Date.now()
-            };
-            scripts.unshift(newScript);
-            activeScriptId = newScript.id;
-            autoSaveCurrentScript();
-            loadActiveScriptIntoEditor();
-            showToast('Cópia salva na lista de roteiros!');
-        }
-
-        function createNewBlankScript() {
-            const newScript = {
-                id: 'script-' + Date.now(),
-                title: 'Novo Roteiro #' + (scripts.length + 1),
-                content: '',
-                updatedAt: Date.now()
-            };
-            scripts.unshift(newScript);
-            activeScriptId = newScript.id;
-            autoSaveCurrentScript();
-            loadActiveScriptIntoEditor();
-            closeScriptsModal();
-            showToast('Novo roteiro criado');
-        }
-
-        // ==========================================
-        // 3. FERRAMENTAS DO EDITOR E MARCAÇÕES
-        // ==========================================
-        function handleEditorInput() {
-            updateEditorStats();
-            autoSaveCurrentScript();
-        }
-
-        function updateEditorStats() {
-            const text = document.getElementById('script-editor').value;
-            // Remove tags de marcação para contar apenas palavras faladas
-            const cleanText = text
-                .replace(/\[(GESTO|GESTO\s*\/\s*MÃOS|MÃOS|OLHAR|OLHAR\s*CÂMERA|PAUSA)\]/gi, '')
-                .replace(/\*/g, '')
-                .trim();
-
-            const words = cleanText ? cleanText.split(/\s+/).length : 0;
-            document.getElementById('word-count').textContent = `${words} ${words === 1 ? 'palavra' : 'palavras'}`;
-
-            // Média de fala natural em vídeo: ~130 palavras por minuto
-            const minutes = words / 130;
-            if (words === 0) {
-                document.getElementById('reading-time').textContent = '~0s';
-            } else if (minutes < 1) {
-                const secs = Math.max(5, Math.round(minutes * 60));
-                document.getElementById('reading-time').textContent = `~${secs}s`;
-            } else {
-                const mins = Math.floor(minutes);
-                const secs = Math.round((minutes - mins) * 60);
-                document.getElementById('reading-time').textContent = `~${mins}m ${secs}s`;
-            }
-        }
-
-        function applyCue(type) {
-            const textarea = document.getElementById('script-editor');
-            const start = textarea.selectionStart;
-            const end = textarea.selectionEnd;
-            const text = textarea.value;
-            const selected = text.substring(start, end);
-
-            let replacement = '';
-            let cursorOffset = 0;
-
-            if (type === 'enfase') {
-                if (selected.trim().length > 0) {
-                    replacement = `*${selected.trim()}*`;
-                    cursorOffset = replacement.length;
-                } else {
-                    replacement = '*texto em ênfase*';
-                    cursorOffset = replacement.length;
-                }
-            } else if (type === 'gesto') {
-                replacement = ' [GESTO] ';
-                cursorOffset = replacement.length;
-            } else if (type === 'olhar') {
-                replacement = ' [OLHAR CÂMERA] ';
-                cursorOffset = replacement.length;
-            } else if (type === 'pausa') {
-                replacement = ' [PAUSA] ';
-                cursorOffset = replacement.length;
-            }
-
-            textarea.value = text.substring(0, start) + replacement + text.substring(end);
-            textarea.focus();
-            const newPos = start + cursorOffset;
-            textarea.setSelectionRange(newPos, newPos);
-
-            handleEditorInput();
-        }
-
-        function clearEditorPrompt() {
-            showConfirmDialog(
-                'Limpar Roteiro',
-                'Deseja apagar todo o texto deste roteiro atual?',
-                () => {
-                    document.getElementById('script-editor').value = '';
-                    handleEditorInput();
-                    showToast('Texto limpo');
-                }
-            );
-        }
-
-        // Modal de Lista de Roteiros
-        function openScriptsModal() {
-            const listEl = document.getElementById('saved-scripts-list');
-            listEl.innerHTML = '';
-
-            scripts.forEach(script => {
-                const isSelected = script.id === activeScriptId;
-                const dateStr = new Date(script.updatedAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-                const preview = script.content.trim().slice(0, 65) || '(Roteiro vazio)';
-
-                const item = document.createElement('div');
-                item.className = `p-3.5 rounded-2xl border flex items-center justify-between gap-3 transition ${isSelected ? 'bg-amber-500/10 border-amber-500/50' : 'bg-zinc-950/60 border-zinc-800 hover:border-zinc-700'}`;
-                
-                item.innerHTML = `
-                    <div class="flex-1 min-w-0 cursor-pointer" onclick="selectScript('${script.id}')">
-                        <div class="flex items-center gap-2">
-                            <h4 class="text-sm font-bold text-white truncate">${escapeHTML(script.title)}</h4>
-                            ${isSelected ? '<span class="text-[10px] bg-amber-500 text-zinc-950 font-black px-2 py-0.5 rounded-full">ATUAL</span>' : ''}
-                        </div>
-                        <p class="text-xs text-zinc-400 truncate mt-0.5">${escapeHTML(preview)}</p>
-                        <span class="text-[10px] text-zinc-500 mt-1 block">Editado em ${dateStr}</span>
-                    </div>
-                    ${scripts.length > 1 ? `
-                        <button onclick="deleteScript('${script.id}')" class="p-2 rounded-xl text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition" title="Excluir">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                            </svg>
-                        </button>
-                    ` : ''}
-                `;
-                listEl.appendChild(item);
-            });
-
-            document.getElementById('scripts-modal').classList.remove('hidden');
-        }
-
-        function closeScriptsModal() {
-            document.getElementById('scripts-modal').classList.add('hidden');
-        }
-
-        function selectScript(id) {
-            activeScriptId = id;
-            localStorage.setItem(STORAGE_KEY_ACTIVE_ID, activeScriptId);
-            loadActiveScriptIntoEditor();
-            closeScriptsModal();
-            showToast('Roteiro carregado');
-        }
-
-        function deleteScript(id) {
-            showConfirmDialog(
-                'Excluir Roteiro',
-                'Tem certeza que deseja excluir este roteiro permanentemente?',
-                () => {
-                    scripts = scripts.filter(s => s.id !== id);
-                    if (activeScriptId === id) {
-                        activeScriptId = scripts[0].id;
-                        loadActiveScriptIntoEditor();
-                    }
-                    localStorage.setItem(STORAGE_KEY_SCRIPTS, JSON.stringify(scripts));
-                    openScriptsModal();
-                    showToast('Roteiro excluído');
-                }
-            );
-        }
-
-        // ==========================================
-        // 4. PARSER VISUAL DO ROTEIRO (MARCAÇÕES)
-        // ==========================================
-        function parseScriptToHTML(rawText) {
-            if (!rawText || !rawText.trim()) {
-                return '<p class="text-zinc-500 italic">Nenhum texto digitado. Volte ao editor para escrever seu roteiro.</p>';
-            }
-
-            // 1. Escapar HTML por segurança
-            let html = escapeHTML(rawText);
-
-            // 2. Transformar *texto* em destaque amarelo/laranja vibrante de Ênfase
-            html = html.replace(/\*([^*]+)\*/g, '<span class="cue-enfase">$1</span>');
-
-            // 3. Transformar [GESTO] ou [GESTO / MÃOS] em badge azul com ícone
-            html = html.replace(/\[(GESTO(?:\s*\/\s*MÃOS)?|MÃOS)\]/gi, 
-                '<span class="cue-badge cue-gesto">✋ GESTO</span>');
-
-            // 4. Transformar [OLHAR CÂMERA] ou [OLHAR] em badge verde com ícone
-            html = html.replace(/\[(OLHAR(?:\s*CÂMERA)?)\]/gi, 
-                '<span class="cue-badge cue-olhar">👁️ OLHAR CÂMERA</span>');
-
-            // 5. Transformar [PAUSA] em badge vermelho/rosa de pausa dramática
-            html = html.replace(/\[(PAUSA)\]/gi, 
-                '<span class="cue-badge cue-pausa">⏸️ PAUSA</span>');
-
-            // 6. Converter quebras de linha em parágrafos bem espaçados para leitura fácil
-            const paragraphs = html.split(/\n+/).filter(p => p.trim() !== '');
-            return paragraphs.map(p => `<p class="mb-7">${p}</p>`).join('');
-        }
-
-        function escapeHTML(str) {
-            return str
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-
-        // ==========================================
-        // 5. MODO TELEPROMPTER E MOTOR DE ROLAGEM
-        // ==========================================
-        function enterPrompterMode() {
-            const rawText = document.getElementById('script-editor').value;
-            document.getElementById('prompter-content').innerHTML = parseScriptToHTML(rawText);
-
-            document.getElementById('editor-view').classList.add('hidden');
-            document.getElementById('prompter-view').classList.remove('hidden');
-
-            resetPrompter();
-            toggleControlsVisibility(true);
-            requestWakeLock();
-            startCamera();
-        }
-
-        function exitPrompterMode() {
-            stopScrolling();
-            cancelCountdown();
-            releaseWakeLock();
-            stopCamera();
-
-            document.getElementById('prompter-view').classList.add('hidden');
-            document.getElementById('editor-view').classList.remove('hidden');
-        }
-
-        function togglePlayPause() {
-            if (isCountingDown) {
-                cancelCountdown();
-                return;
-            }
-
-            if (isPlaying) {
-                stopScrolling();
-                recPause();
-            } else {
-                startWithCountdown();
-            }
-        }
-
-        function startWithCountdown() {
-            const container = document.getElementById('prompter-scroll-container');
-            // Se já chegou no final, volta ao topo automaticamente ao apertar Play
-            if (container.scrollTop + container.clientHeight >= container.scrollHeight - 10) {
-                resetPrompter();
-            }
-
-            if (settings.countdown === 0) {
-                startScrolling();
-                return;
-            }
-
-            isCountingDown = true;
-            let remaining = settings.countdown;
-            const overlay = document.getElementById('countdown-overlay');
-            const numEl = document.getElementById('countdown-number');
-
-            numEl.textContent = remaining;
-            overlay.classList.remove('hidden');
-            updatePlayButtonUI(true);
-
-            countdownTimer = setInterval(() => {
-                remaining--;
-                if (remaining > 0) {
-                    numEl.textContent = remaining;
-                } else {
-                    cancelCountdown();
-                    startScrolling();
-                }
-            }, 1000);
-        }
-
-        function cancelCountdown() {
-            isCountingDown = false;
-            if (countdownTimer) {
-                clearInterval(countdownTimer);
-                countdownTimer = null;
-            }
-            document.getElementById('countdown-overlay').classList.add('hidden');
-            if (!isPlaying) {
-                updatePlayButtonUI(false);
-            }
-        }
-
-        let scrollMax = 0;
-        window.addEventListener('resize', () => {
-            const c = document.getElementById('prompter-scroll-container');
-            scrollMax = c.scrollHeight - c.clientHeight;
-        });
-
-        function startScrolling() {
-            isPlaying = true;
-            updatePlayButtonUI(true);
-            requestWakeLock();
-            recStartOrResume();
-
-            const container = document.getElementById('prompter-scroll-container');
-            exactScrollY = container.scrollTop;
-            lastTimestamp = null;
-            scrollMax = container.scrollHeight - container.clientHeight;
-
-            // Esconde painéis abertos
-            document.getElementById('panel-appearance').classList.add('hidden');
-
-            animationFrameId = requestAnimationFrame(scrollStep);
-        }
-
-        function stopScrolling() {
-            isPlaying = false;
-            updatePlayButtonUI(false);
-            if (animationFrameId) {
-                cancelAnimationFrame(animationFrameId);
-                animationFrameId = null;
-            }
-            lastTimestamp = null;
-        }
-
-        // Loop principal de rolagem contínua via requestAnimationFrame (60/120fps)
-        function scrollStep(timestamp) {
-            if (!isPlaying) return;
-
-            if (lastTimestamp !== null) {
-                const deltaSeconds = (timestamp - lastTimestamp) / 1000;
-                const container = document.getElementById('prompter-scroll-container');
-
-                // Se o usuário arrastou manualmente com o dedo durante a reprodução, sincroniza
-                if (Math.abs(container.scrollTop - exactScrollY) > 4) {
-                    exactScrollY = container.scrollTop;
-                }
-
-                // Velocidade em pixels por segundo (multiplicador calibrado para leitura confortável)
-                const pixelsPerSecond = settings.speed * 1.45;
-                exactScrollY += pixelsPerSecond * deltaSeconds;
-                container.scrollTop = exactScrollY;
-
-                // Verifica se chegou ao fim do roteiro
-                if (exactScrollY >= scrollMax - 2) {
-                    stopScrolling();
-                    stopRecording();
-                    toggleControlsVisibility(true);
-                    return;
-                }
-            }
-
-            lastTimestamp = timestamp;
-            animationFrameId = requestAnimationFrame(scrollStep);
-        }
-
-        function resetPrompter() {
-            stopRecording();
-            stopScrolling();
-            cancelCountdown();
-            const container = document.getElementById('prompter-scroll-container');
-            container.scrollTop = 0;
-            exactScrollY = 0;
-        }
-
-        function updatePlayButtonUI(active) {
-            const btn = document.getElementById('btn-play-pause');
-            const iconPlay = document.getElementById('icon-play');
-            const iconPause = document.getElementById('icon-pause');
-            const text = document.getElementById('text-play-pause');
-
-            if (active) {
-                btn.classList.remove('bg-amber-500', 'hover:bg-amber-400', 'text-zinc-950');
-                btn.classList.add('bg-rose-600', 'hover:bg-rose-500', 'text-white');
-                iconPlay.classList.add('hidden');
-                iconPause.classList.remove('hidden');
-                text.textContent = isCountingDown ? 'CANCELAR' : 'PAUSAR';
-            } else {
-                btn.classList.add('bg-amber-500', 'hover:bg-amber-400', 'text-zinc-950');
-                btn.classList.remove('bg-rose-600', 'hover:bg-rose-500', 'text-white');
-                iconPlay.classList.remove('hidden');
-                iconPause.classList.add('hidden');
-                text.textContent = 'INICIAR';
-            }
-        }
-
-        // ==========================================
-        // 6. CONTROLES DE VELOCIDADE, FONTE E ESPELHO
-        // ==========================================
-        function setSpeed(val) {
-            settings.speed = Math.max(5, Math.min(150, parseInt(val, 10)));
-            document.getElementById('slider-speed').value = settings.speed;
-            document.getElementById('speed-display').textContent = settings.speed;
-            saveSettings();
-        }
-
-        function changeSpeed(delta) {
-            setSpeed(settings.speed + delta);
-        }
-
-        function updateFontSize(val) {
-            settings.fontSize = parseInt(val, 10);
-            document.getElementById('prompter-content').style.fontSize = settings.fontSize + 'px';
-            document.getElementById('label-font-size').textContent = settings.fontSize + 'px';
-            document.getElementById('badge-font-size').textContent = settings.fontSize + 'px';
-            saveSettings();
-        }
-
-        function updateSideMargin(val) {
-            settings.sideMargin = parseInt(val, 10);
-            const contentEl = document.getElementById('prompter-content');
-            contentEl.style.paddingLeft = settings.sideMargin + '%';
-            contentEl.style.paddingRight = settings.sideMargin + '%';
-            document.getElementById('label-margin').textContent = settings.sideMargin + '%';
-            saveSettings();
-        }
-
-        function cycleCountdownSetting() {
-            const options = [0, 3, 5];
-            const nextIdx = (options.indexOf(settings.countdown) + 1) % options.length;
-            settings.countdown = options[nextIdx];
-            document.getElementById('badge-countdown').textContent = settings.countdown + 's';
-            saveSettings();
-            showToast(`Contagem regressiva: ${settings.countdown === 0 ? 'Desativada' : settings.countdown + ' segundos'}`);
-        }
-
-        function cycleMirrorMode() {
-            settings.mirrorMode = (settings.mirrorMode + 1) % 4;
-            applyMirrorClass();
-            saveSettings();
-        }
-
-        function applyMirrorClass() {
-            const wrapper = document.getElementById('prompter-mirror-wrapper');
-            const badge = document.getElementById('badge-mirror');
-            const btn = document.getElementById('btn-mirror');
-
-            wrapper.classList.remove('mirror-x', 'mirror-y', 'mirror-xy');
-
-            if (settings.mirrorMode === 0) {
-                badge.textContent = 'Normal';
-                btn.classList.remove('border-amber-500', 'text-amber-400');
-            } else if (settings.mirrorMode === 1) {
-                wrapper.classList.add('mirror-x');
-                badge.textContent = 'Espelho H';
-                btn.classList.add('border-amber-500', 'text-amber-400');
-            } else if (settings.mirrorMode === 2) {
-                wrapper.classList.add('mirror-y');
-                badge.textContent = 'Espelho V';
-                btn.classList.add('border-amber-500', 'text-amber-400');
-            } else if (settings.mirrorMode === 3) {
-                wrapper.classList.add('mirror-xy');
-                badge.textContent = 'Espelho H+V';
-                btn.classList.add('border-amber-500', 'text-amber-400');
-            }
-        }
-
-        function applySettingsToUI() {
-            setSpeed(settings.speed);
-            document.getElementById('slider-font-size').value = settings.fontSize;
-            updateFontSize(settings.fontSize);
-            document.getElementById('slider-margin').value = settings.sideMargin;
-            updateSideMargin(settings.sideMargin);
-            document.getElementById('badge-countdown').textContent = settings.countdown + 's';
-            applyMirrorClass();
-        }
-
-        // Alternar visibilidade dos controles flutuantes ao tocar na tela
-        function handleScreenTap(e) {
-            // Ignora se clicou dentro de painéis
-            if (e.target.closest('#panel-appearance')) return;
-            toggleControlsVisibility(!controlsVisible);
-        }
-
-        function toggleControlsVisibility(show) {
-            controlsVisible = show;
-            const topBar = document.getElementById('prompter-top-bar');
-            const bottomBar = document.getElementById('prompter-bottom-bar');
-            const tapHint = document.getElementById('tap-hint');
-            const appearancePanel = document.getElementById('panel-appearance');
-
-            if (show) {
-                topBar.classList.remove('controls-hidden-top');
-                bottomBar.classList.remove('controls-hidden-bottom');
-                tapHint.classList.add('hidden');
-            } else {
-                topBar.classList.add('controls-hidden-top');
-                bottomBar.classList.add('controls-hidden-bottom');
-                appearancePanel.classList.add('hidden');
-                tapHint.classList.remove('hidden');
-                setTimeout(() => {
-                    if (!controlsVisible) tapHint.classList.add('hidden');
-                }, 2500);
-            }
-        }
-
-        function togglePanel(panelId) {
-            const el = document.getElementById(panelId);
-            el.classList.toggle('hidden');
-        }
-
-        // ==========================================
-        // 7. SCREEN WAKE LOCK API (MANTER TELA ACESA)
-        // ==========================================
-        async function requestWakeLock() {
-            if ('wakeLock' in navigator) {
-                try {
-                    wakeLock = await navigator.wakeLock.request('screen');
-                } catch (err) {
-                    console.log('Wake Lock não disponível neste contexto:', err.message);
-                }
-            }
-        }
-
-        function releaseWakeLock() {
-            if (wakeLock !== null) {
-                wakeLock.release().then(() => {
-                    wakeLock = null;
-                }).catch(() => {});
-            }
-        }
-
-        // Reativa o Wake Lock caso o usuário minimize e volte para o app no modo gravação
-        document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible' && !document.getElementById('prompter-view').classList.contains('hidden')) {
-                requestWakeLock();
+<body>
+<header><div class="logo">APK</div><div><h1>Estúdio APK</h1><small>Transforme o seu HTML em app Android</small></div><button class="btn" id="layoutBtn" style="margin-left:auto;padding:8px 12px;font-size:.75rem" title="Alternar entre layout de PC e de celular"></button></header>
+<main>
+<div class="tabs">
+  <button class="tab on" data-t="criar">1. Meu HTML</button>
+  <button class="tab" data-t="apk">2. Gerar APK</button>
+  <button class="tab" data-t="cfg">GitHub</button>
+</div>
+
+<section id="s-criar" class="on">
+  <div class="col">
+    <div class="card" style="margin-top:0"><b>Seu HTML</b>
+      <small class="h">Abra o arquivo .html do seu app ou cole o código na caixa. Ele fica salvo neste aparelho e vai para o seu GitHub quando você gerar o APK. Não precisa de Google Drive.</small></div>
+    <div class="row"><button class="btn pri" id="open">Abrir arquivo HTML</button><button class="btn" id="prev">Ver prévia</button></div>
+    <input type="file" id="fileIn" accept=".html,.htm,text/html" hidden>
+    <label for="code">Código HTML</label>
+    <textarea id="code" class="code" spellcheck="false" placeholder="Cole aqui o HTML do seu app."></textarea>
+    <div class="row"><button class="btn pri" id="toApk">Continuar: gerar APK</button></div>
+  </div>
+  <div class="col">
+    <iframe id="frame" sandbox="allow-scripts allow-modals" title="Prévia" hidden></iframe>
+  </div>
+</section>
+
+<section id="s-apk">
+  <label for="name">Nome do app</label>
+  <input id="name" placeholder="Teleprompter Pro" autocomplete="off">
+  <label for="pkg">ID do app</label>
+  <input id="pkg" placeholder="com.meuapp.teleprompter" autocomplete="off" autocapitalize="none" spellcheck="false">
+  <small class="h">Preenchido sozinho. Depois de instalar, evite trocar.</small>
+  <label for="icon">Ícone do app (opcional)</label>
+  <input type="file" id="icon" accept="image/*">
+  <img id="iconPrev" alt="Prévia do ícone">
+  <div class="card" id="srcInfo">Nenhum HTML carregado. Abra ou cole um na aba 1.</div>
+  <div class="warn" id="warn"></div>
+  <div class="row"><button class="btn pri" id="build">Gerar APK na nuvem</button></div>
+  <div class="card" id="logBox" hidden><div id="log"></div></div>
+  <div class="row" id="done" hidden>
+    <a class="btn pri" id="dlLink" style="text-align:center;text-decoration:none" target="_blank" rel="noopener">Abrir página do APK</a>
+    <button class="btn" id="dlBtn">Baixar APK aqui</button>
+  </div>
+</section>
+
+<section id="s-cfg">
+  <div class="card" style="margin-top:0"><b>GitHub: para que serve</b>
+    <small class="h">O GitHub é gratuito e é onde o seu app é compilado em APK. O estúdio precisa de um <b>token</b>: uma senha especial que só deixa este estúdio mexer no repositório que você escolher. Siga na ordem:</small>
+    <ol class="h">
+      <li>Crie uma conta em github.com, se ainda não tiver.</li>
+      <li>Crie um repositório vazio em <a class="lnk" href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a>. Dê um nome (ex.: meus-apps) e deixe como Private.</li>
+      <li>Abra <a class="lnk" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">a página de criar token</a>. Dê um nome, escolha a validade e, em "Repository access", marque "Only select repositories" e escolha o repositório criado.</li>
+      <li>Em "Repository permissions", coloque <b>Contents</b>, <b>Actions</b> e <b>Workflows</b> como "Read and write".</li>
+      <li>Toque em "Generate token". Copie o texto que começa com github_pat_ (ele aparece uma vez só) e cole abaixo.</li>
+      <li>Em "Repositório", escreva seunome/nome-do-repositório.</li>
+    </ol></div>
+  <label for="ghTok">Token do GitHub</label>
+  <input id="ghTok" type="password" autocomplete="off" placeholder="github_pat_...">
+  <label for="ghRepo">Repositório (usuario/nome)</label>
+  <input id="ghRepo" autocomplete="off" autocapitalize="none" placeholder="seunome/meus-apps">
+  <div class="row"><button class="btn pri" id="save">Salvar neste aparelho</button></div>
+  <small class="h">O token fica só neste aparelho. Não compartilhe este arquivo depois de usar.</small>
+</section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const enc = new TextEncoder();
+const POLL = window.__POLL || 8000;
+let icons = null;
+
+// ---------- armazenamento local ----------
+const store = {
+  get(k) { try { return localStorage.getItem('eapk_' + k) || ''; } catch (e) { return ''; } },
+  set(k, v) { try { localStorage.setItem('eapk_' + k, v); } catch (e) {} }
+};
+['ghTok', 'ghRepo'].forEach((k) => { const v = store.get(k); if (v) $(k).value = v; });
+$('code').value = store.get('html');
+$('save').onclick = () => {
+  ['ghTok', 'ghRepo'].forEach((k) => store.set(k, $(k).value.trim()));
+  $('save').textContent = 'Salvo!'; setTimeout(() => $('save').textContent = 'Salvar neste aparelho', 1800);
+};
+
+// ---------- layout PC / celular ----------
+function setLayout(m) { document.body.className = m; store.set('layout', m); $('layoutBtn').textContent = 'Layout: ' + (m === 'pc' ? 'PC' : 'Celular'); }
+$('layoutBtn').onclick = () => setLayout(document.body.className === 'pc' ? 'mob' : 'pc');
+setLayout(store.get('layout') || (window.innerWidth >= 900 ? 'pc' : 'mob'));
+
+// ---------- abas ----------
+function tab(t) {
+  document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
+  document.querySelectorAll('section').forEach((s) => s.classList.toggle('on', s.id === 's-' + t));
+  if (t === 'apk') refreshSrc();
+}
+document.querySelectorAll('.tab').forEach((b) => b.onclick = () => tab(b.dataset.t));
+
+function showPrev() { const f = $('frame'); f.hidden = false; f.srcdoc = $('code').value; }
+$('prev').onclick = showPrev;
+$('code').oninput = () => store.set('html', $('code').value);
+$('open').onclick = () => $('fileIn').click();
+$('fileIn').onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  $('code').value = await f.text(); store.set('html', $('code').value);
+  if (!$('name').value) setName(f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '));
+  showPrev();
+};
+$('toApk').onclick = () => tab('apk');
+
+// ---------- dados do app ----------
+function slug(n) { let s = n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '') || 'app'; return /^[0-9]/.test(s) ? 'app' + s : s; }
+let pkgEdited = false;
+function setName(n) { $('name').value = n.trim(); if (!pkgEdited) $('pkg').value = 'com.meuapp.' + slug(n); }
+$('pkg').oninput = () => { pkgEdited = true; };
+$('name').oninput = () => { if (!pkgEdited) $('pkg').value = 'com.meuapp.' + slug($('name').value); };
+
+function refreshSrc() {
+  const h = $('code').value.trim();
+  $('srcInfo').textContent = h ? 'HTML carregado: ' + Math.round(h.length / 1024 * 10) / 10 + ' KB.' : 'Nenhum HTML carregado. Abra ou cole um na aba 1.';
+  $('warn').textContent = /<(script|link)[^>]+(src|href)\s*=\s*["']https?:\/\//i.test(h) ? 'Atenção: este HTML usa arquivos da internet (ex.: Tailwind por CDN). O app só ficará certo com internet ligada.' : '';
+}
+
+$('icon').onchange = async (e) => {
+  const f = e.target.files[0]; icons = null; $('iconPrev').style.display = 'none';
+  if (!f) return;
+  try {
+    icons = await makeIcons(f);
+    $('iconPrev').src = URL.createObjectURL(f); $('iconPrev').style.display = 'block';
+  } catch (err) { alert('Não consegui ler essa imagem. Tente um PNG ou JPG.'); e.target.value = ''; }
+};
+
+async function makeIcons(file) {
+  const bmp = await createImageBitmap(file);
+  const sizes = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
+  const side = Math.min(bmp.width, bmp.height), sx = (bmp.width - side) / 2, sy = (bmp.height - side) / 2, out = {};
+  for (const d of Object.keys(sizes)) {
+    const c = document.createElement('canvas'); c.width = c.height = sizes[d];
+    const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+    x.drawImage(bmp, sx, sy, side, side, 0, 0, sizes[d], sizes[d]);
+    const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
+    out[d] = new Uint8Array(await blob.arrayBuffer());
+  }
+  return out;
+}
+
+// ---------- projeto Android ----------
+const xml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+function project(name, pkg, html, ic) {
+  const f = {};
+  f['.github/workflows/build.yml'] = [
+    'name: Build APK', 'on:', '  workflow_dispatch:', 'permissions:', '  contents: write', 'jobs:', '  build:', '    runs-on: ubuntu-latest', '    steps:',
+    '      - uses: actions/checkout@v4',
+    '      - uses: actions/setup-java@v4', '        with:', '          distribution: temurin', "          java-version: '17'",
+    '      - uses: gradle/actions/setup-gradle@v4', '        with:', "          gradle-version: '8.7'",
+    '      - name: Compilar APK', '        run: gradle assembleDebug --no-daemon',
+    '      - name: Publicar APK', '        env:', '          GH_TOKEN: $' + '{{ secrets.GITHUB_TOKEN }}', '        run: |',
+    '          gh release delete apk-latest --cleanup-tag --yes || true',
+    '          gh release create apk-latest app/build/outputs/apk/debug/app-debug.apk --title "APK mais recente" --notes "Gerado pelo Estudio APK"', ''
+  ].join('\n');
+  f['settings.gradle'] = "pluginManagement {\n    repositories {\n        google()\n        mavenCentral()\n        gradlePluginPortal()\n    }\n}\ndependencyResolutionManagement {\n    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)\n    repositories {\n        google()\n        mavenCentral()\n    }\n}\nrootProject.name = \"HtmlApp\"\ninclude ':app'\n";
+  f['build.gradle'] = "plugins {\n    id 'com.android.application' version '8.5.2' apply false\n}\n";
+  f['gradle.properties'] = 'org.gradle.jvmargs=-Xmx2g\nandroid.useAndroidX=true\n';
+  f['app/build.gradle'] = `plugins {
+    id 'com.android.application'
+}
+android {
+    namespace '${pkg}'
+    compileSdk 34
+    defaultConfig {
+        applicationId '${pkg}'
+        minSdk 29
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}
+`;
+  const icon = ic ? '@mipmap/ic_launcher' : '@android:drawable/sym_def_app_icon';
+  f['app/src/main/AndroidManifest.xml'] = `<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <application
+        android:label="${xml(name)}"
+        android:icon="${icon}"
+        android:roundIcon="${icon}"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+`;
+  f['app/src/main/java/' + pkg.replace(/\./g, '/') + '/MainActivity.java'] = `package ${pkg};
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.ContentValues;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Bundle;
+import android.provider.MediaStore;
+import android.util.Base64;
+import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.MimeTypeMap;
+import android.webkit.PermissionRequest;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+import androidx.webkit.WebViewAssetLoader;
+import java.io.OutputStream;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+public class MainActivity extends Activity {
+    private static final int REQ_MEDIA = 1001;
+    private WebView webView;
+    private PermissionRequest pendingRequest;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        webView = new WebView(this);
+        setContentView(webView);
+        WebSettings s = webView.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return loader.shouldInterceptRequest(request.getUrl());
             }
         });
-
-        // ==========================================
-        // 8. UTILITÁRIOS DE UI (DIALOG E TOAST)
-        // ==========================================
-        function showConfirmDialog(title, message, onConfirm) {
-            const dialog = document.getElementById('custom-dialog');
-            document.getElementById('dialog-title').textContent = title;
-            document.getElementById('dialog-message').textContent = message;
-
-            const btnCancel = document.getElementById('dialog-cancel');
-            const btnConfirm = document.getElementById('dialog-confirm');
-
-            const close = () => dialog.classList.add('hidden');
-
-            btnCancel.onclick = close;
-            btnConfirm.onclick = () => {
-                close();
-                onConfirm();
-            };
-
-            dialog.classList.remove('hidden');
-        }
-
-        let toastTimeout = null;
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            toast.textContent = msg;
-            toast.classList.remove('hidden');
-            if (toastTimeout) clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 2200);
-        }
-
-        // ==========================================
-        // 9. CÂMERA E GRAVAÇÃO DE VÍDEO
-        // ==========================================
-        let camStream = null;
-        let camFacing = 'user'; // 'user' = frontal, 'environment' = traseira
-        let mediaRecorder = null;
-        let recChunks = [];
-        let recElapsed = 0;
-        let recSegmentStart = 0;
-        let recTimerId = null;
-
-        function formatRecTime(ms) {
-            const total = Math.floor(ms / 1000);
-            return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
-        }
-
-        const camWait = (ms) => new Promise((r) => setTimeout(r, ms));
-        let camBusy = false;
-
-        async function openCam(facing, deviceId) {
-            const size = { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30, max: 30 } };
-            const attempts = [];
-            if (deviceId) attempts.push(Object.assign({ deviceId: { exact: deviceId } }, size));
-            attempts.push(Object.assign({ facingMode: { exact: facing } }, size));
-            attempts.push(Object.assign({ facingMode: facing }, size));
-            let micDenied = false;
-            for (const video of attempts) {
-                for (const audio of [true, false]) {
-                    try {
-                        const st = await navigator.mediaDevices.getUserMedia({ video: video, audio: audio });
-                        if (!audio && micDenied) showToast('Sem acesso ao microfone: o vídeo ficará sem som');
-                        return st;
-                    } catch (e) {
-                        if (e.name === 'NotAllowedError' && audio) { micDenied = true; continue; }
-                        break;
-                    }
-                }
-            }
-            return null;
-        }
-
-        // Escolhe outra câmera pelo nome/ID quando o aparelho ignora o pedido de frontal/traseira
-        async function pickDevice(facing, currentId) {
-            try {
-                const cams = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
-                const re = facing === 'environment' ? /back|rear|traseira|environment/i : /front|frontal|user/i;
-                const other = cams.filter((c) => c.deviceId !== currentId);
-                return (other.find((c) => re.test(c.label)) || other[0] || {}).deviceId || null;
-            } catch (e) { return null; }
-        }
-
-        async function startCamera(facing) {
-            facing = facing || camFacing;
-            stopCamera();
-
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                showToast('Câmera indisponível neste aparelho');
-                return false;
-            }
-
-            await camWait(300); // alguns aparelhos precisam de um instante para liberar a câmera anterior
-            let stream = await openCam(facing, null);
-            if (stream) {
-                const st = stream.getVideoTracks()[0].getSettings();
-                if (st.facingMode && st.facingMode !== facing) {
-                    const id = await pickDevice(facing, st.deviceId);
-                    if (id) {
-                        stream.getTracks().forEach((t) => t.stop());
-                        await camWait(300);
-                        stream = (await openCam(facing, id)) || (await openCam(st.facingMode, null));
-                    }
-                }
-            }
-            if (!stream) {
-                showToast('Permita o acesso à câmera nas configurações do app');
-                return false;
-            }
-
-            // Se o usuário já saiu do modo teleprompter enquanto a câmera abria, libera a câmera
-            if (document.getElementById('prompter-view').classList.contains('hidden')) {
-                stream.getTracks().forEach((t) => t.stop());
-                return false;
-            }
-
-            camStream = stream;
-            camFacing = stream.getVideoTracks()[0].getSettings().facingMode || facing;
-            const video = document.getElementById('cam-preview');
-            video.srcObject = camStream;
-            video.classList.toggle('cam-mirrored', camFacing === 'user');
-            video.classList.remove('hidden');
-            video.play().catch(() => {});
-            return true;
-        }
-
-        function stopCamera() {
-            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-                stopRecording();
-            }
-            if (camStream) {
-                camStream.getTracks().forEach((t) => t.stop());
-                camStream = null;
-            }
-            torchOn = false;
-            updateTorchUI();
-            const video = document.getElementById('cam-preview');
-            video.srcObject = null;
-            video.classList.add('hidden');
-        }
-
-        async function flipCamera() {
-            if (camBusy) return;
-            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-                showToast('Não dá para virar a câmera durante a gravação');
-                return;
-            }
-            camBusy = true;
-            const previous = camFacing;
-            const wanted = previous === 'user' ? 'environment' : 'user';
-            showToast('Trocando a câmera...');
-            const ok = await startCamera(wanted);
-            if (!ok) {
-                showToast('Não consegui trocar a câmera');
-                await startCamera(previous);
-            } else if (camFacing !== wanted) {
-                showToast('Este aparelho não permitiu trocar a câmera');
-            } else {
-                showToast(camFacing === 'user' ? 'Câmera frontal' : 'Câmera traseira');
-            }
-            camBusy = false;
-        }
-
-let torchOn = false;
-
-        function updateTorchUI() {
-            const b = document.getElementById('btn-torch');
-            ['bg-amber-500', 'text-zinc-950', 'border-amber-400'].forEach((c) => b.classList.toggle(c, torchOn));
-            ['bg-zinc-900/90', 'text-zinc-200', 'border-zinc-700'].forEach((c) => b.classList.toggle(c, !torchOn));
-        }
-
-        // O flash (lanterna) só existe na câmera traseira e depende do aparelho
-        async function toggleTorch() {
-            const track = camStream && camStream.getVideoTracks()[0];
-            if (!track) { showToast('A câmera não está ativa'); return; }
-            const caps = track.getCapabilities ? track.getCapabilities() : {};
-            if (!caps.torch) {
-                showToast(camFacing === 'user' ? 'A câmera frontal não tem flash. Vire para a traseira.' : 'Este aparelho não permite ligar o flash pelo app');
-                return;
-            }
-            try {
-                await track.applyConstraints({ advanced: [{ torch: !torchOn }] });
-                torchOn = !torchOn;
-                updateTorchUI();
-            } catch (e) {
-                showToast('Não consegui ligar o flash');
-            }
-        }
-
-        function toggleRecording() {
-            if (mediaRecorder && mediaRecorder.state === 'recording') {
-                stopRecording();
-            } else {
-                startRecording();
-            }
-        }
-
-        function startRecording() {
-            if (!camStream) {
-                showToast('A câmera não está ativa');
-                return;
-            }
-            if (typeof MediaRecorder === 'undefined') {
-                showToast('Gravação não suportada neste aparelho');
-                return;
-            }
-
-            const candidates = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/webm;codecs=h264,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
-            const mimeType = candidates.find(t => MediaRecorder.isTypeSupported(t)) || '';
-            const options = { videoBitsPerSecond: 5000000, audioBitsPerSecond: 128000 };
-            if (mimeType) options.mimeType = mimeType;
-
-            let recorder;
-            try {
-                recorder = new MediaRecorder(camStream, options);
-            } catch (err) {
-                showToast('Não foi possível iniciar a gravação');
-                return;
-            }
-
-            mediaRecorder = recorder;
-            recChunks = [];
-            recorder.ondataavailable = (e) => {
-                if (e.data && e.data.size > 0) recChunks.push(e.data);
-            };
-            recorder.onstop = () => finishRecording(recorder);
-            recorder.start(1000);
-
-            recElapsed = 0;
-            recSegmentStart = Date.now();
-            document.body.classList.add('is-recording');
-            updateRecUI(true);
-            recTimerId = setInterval(updateRecTimer, 500);
-        }
-
-        function stopRecording() {
-            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-                mediaRecorder.stop();
-            }
-        }
-
-        function updateRecTimer() {
-            const t = formatRecTime(getRecMs());
-            document.getElementById('rec-label').textContent = (recSegmentStart ? 'Gravando ' : 'Pausado ') + t;
-            document.getElementById('rec-indicator-time').textContent = t;
-        }
-
-        function getRecMs() {
-            return recElapsed + (recSegmentStart ? Date.now() - recSegmentStart : 0);
-        }
-
-        function updateRecUI(recording) {
-            document.getElementById('btn-rec').classList.toggle('hidden', !recording);
-            document.getElementById('rec-dot').classList.toggle('animate-pulse', recording);
-            if (recording) document.getElementById('rec-label').textContent = 'Gravando 00:00';
-        }
-
-        // A gravação acompanha o texto: começa quando ele começa a andar e pausa quando ele pausa
-        function recStartOrResume() {
-            if (mediaRecorder && mediaRecorder.state === 'paused') {
-                mediaRecorder.resume();
-                recSegmentStart = Date.now();
-            } else if (!mediaRecorder && camStream) {
-                startRecording();
-            }
-        }
-
-        function recPause() {
-            if (mediaRecorder && mediaRecorder.state === 'recording') {
-                mediaRecorder.pause();
-                recElapsed += Date.now() - recSegmentStart;
-                recSegmentStart = 0;
-            }
-        }
-
-        function finishRecording(recorder) {
-            if (recTimerId) {
-                clearInterval(recTimerId);
-                recTimerId = null;
-            }
-            document.body.classList.remove('is-recording');
-            updateRecUI(false);
-            if (mediaRecorder === recorder) mediaRecorder = null;
-
-            const duration = getRecMs();
-            recElapsed = 0;
-            recSegmentStart = 0;
-            const type = recorder.mimeType || 'video/webm';
-            const blob = new Blob(recChunks, { type: type });
-            recChunks = [];
-
-            if (blob.size === 0) {
-                showToast('A gravação saiu vazia');
-                return;
-            }
-
-            const ext = type.includes('mp4') ? 'mp4' : 'webm';
-            const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-            const fileName = 'teleprompter-' + stamp + '.' + ext;
-
-            showConfirmDialog(
-                'Gravação pronta',
-                'Vídeo de ' + formatRecTime(duration) + ' gravado. Toque em Confirmar para salvar ou compartilhar. Se cancelar, o vídeo é descartado.',
-                () => saveRecording(blob, fileName)
-            );
-        }
-
-        async function saveRecording(blob, fileName) {
-            // 1) Menu de compartilhar do Android (permite salvar na galeria, Drive, WhatsApp...)
-            try {
-                const file = new File([blob], fileName, { type: blob.type });
-                if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                    await navigator.share({ files: [file], title: fileName });
-                    return;
-                }
-            } catch (err) {
-                if (err && err.name === 'AbortError') return;
-            }
-
-            // 2) Alternativa: download direto
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = fileName;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 60000);
-            showToast('Baixando o vídeo...');
-        }
-
-        // Se o app for minimizado durante a gravação, encerra e preserva o que foi gravado;
-        // ao voltar, religa a câmera se ela tiver sido interrompida.
-        document.addEventListener('visibilitychange', () => {
-            if (document.getElementById('prompter-view').classList.contains('hidden')) return;
-            if (document.visibilityState === 'hidden') {
-                if (mediaRecorder && mediaRecorder.state === 'recording') stopRecording();
-            } else {
-                const dead = !camStream || camStream.getVideoTracks().every(t => t.readyState === 'ended');
-                if (dead) startCamera();
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(final PermissionRequest request) {
+                runOnUiThread(() -> handleWebPermission(request));
             }
         });
-    </script>
+        webView.addJavascriptInterface(new Bridge(), "NativeBridge");
+        webView.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
+            if (url.startsWith("blob:")) {
+                webView.evaluateJavascript(
+                        "(function(){var x=new XMLHttpRequest();x.open('GET','" + url + "',true);"
+                        + "x.responseType='blob';x.onload=function(){var r=new FileReader();"
+                        + "r.onloadend=function(){NativeBridge.save(r.result);};"
+                        + "r.readAsDataURL(x.response);};x.send();})()", null);
+            }
+        });
+        webView.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+    }
+
+    private boolean has(String p) {
+        return checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void handleWebPermission(PermissionRequest request) {
+        List<String> missing = new ArrayList<>();
+        for (String r : request.getResources()) {
+            if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r) && !has(Manifest.permission.CAMERA)) missing.add(Manifest.permission.CAMERA);
+            if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r) && !has(Manifest.permission.RECORD_AUDIO)) missing.add(Manifest.permission.RECORD_AUDIO);
+        }
+        if (missing.isEmpty()) {
+            request.grant(request.getResources());
+        } else {
+            pendingRequest = request;
+            requestPermissions(missing.toArray(new String[0]), REQ_MEDIA);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQ_MEDIA || pendingRequest == null) return;
+        List<String> ok = new ArrayList<>();
+        for (String r : pendingRequest.getResources()) {
+            if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r) && has(Manifest.permission.CAMERA)) ok.add(r);
+            if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r) && has(Manifest.permission.RECORD_AUDIO)) ok.add(r);
+        }
+        if (ok.isEmpty()) pendingRequest.deny(); else pendingRequest.grant(ok.toArray(new String[0]));
+        pendingRequest = null;
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView.canGoBack()) webView.goBack(); else super.onBackPressed();
+    }
+
+    private class Bridge {
+        @JavascriptInterface
+        public void save(String dataUrl) {
+            try {
+                int comma = dataUrl.indexOf(',');
+                String mime = dataUrl.substring(5, comma).split(";")[0];
+                byte[] bytes = Base64.decode(dataUrl.substring(comma + 1), Base64.DEFAULT);
+                String ext = MimeTypeMap.getSingleton().getExtensionFromMimeType(mime);
+                if (ext == null) ext = "bin";
+                final String name = "arquivo-" + new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date()) + "." + ext;
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.Downloads.DISPLAY_NAME, name);
+                v.put(MediaStore.Downloads.MIME_TYPE, mime);
+                v.put(MediaStore.Downloads.IS_PENDING, 1);
+                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                OutputStream out = getContentResolver().openOutputStream(uri);
+                out.write(bytes);
+                out.close();
+                v.clear();
+                v.put(MediaStore.Downloads.IS_PENDING, 0);
+                getContentResolver().update(uri, v, null, null);
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Salvo em Downloads: " + name, Toast.LENGTH_LONG).show());
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Não foi possível salvar o arquivo", Toast.LENGTH_LONG).show());
+            }
+        }
+    }
+}
+`;
+  f['app/src/main/assets/index.html'] = html;
+  if (ic) Object.keys(ic).forEach((d) => { f['app/src/main/res/mipmap-' + d + '/ic_launcher.png'] = ic[d]; });
+  return Object.keys(f).map((p) => ({ path: p, data: typeof f[p] === 'string' ? enc.encode(f[p]) : f[p] }));
+}
+
+// ---------- GitHub ----------
+const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const gh = (path, opt) => fetch('https://api.github.com' + path, Object.assign({}, opt, {
+  headers: Object.assign({ Authorization: 'Bearer ' + $('ghTok').value.trim(), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, (opt && opt.headers) || {})
+}));
+async function errMsg(r) { try { return (await r.json()).message || 'erro ' + r.status; } catch (e) { return 'erro ' + r.status; } }
+
+function log(msg, cls, replace) {
+  const box = $('log'); $('logBox').hidden = false;
+  if (replace && box.lastChild && box.lastChild.dataset.live) box.removeChild(box.lastChild);
+  const d = document.createElement('div'); if (cls) d.className = cls; if (replace) d.dataset.live = '1'; d.textContent = msg; box.appendChild(d);
+}
+
+let lastAsset = null;
+$('build').onclick = async () => {
+  const name = $('name').value.trim(), pkg = $('pkg').value.trim(), html = $('code').value, repo = $('ghRepo').value.trim(), tok = $('ghTok').value.trim();
+  $('log').innerHTML = ''; $('done').hidden = true;
+  if (!html.trim()) return log('Falta o HTML. Abra ou cole um na aba 1.', 'bad');
+  if (!name) return log('Digite o nome do app.', 'bad');
+  if (!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(pkg)) return log('ID inválido. Use minúsculas, números e pontos. Ex.: com.meuapp.teleprompter', 'bad');
+  if (!tok || !/^[\w.-]+\/[\w.-]+$/.test(repo)) return log('Preencha o token e o repositório (usuario/nome) na aba GitHub.', 'bad');
+  $('build').disabled = true;
+  try {
+    log('Verificando o repositório...');
+    const rr = await gh('/repos/' + repo);
+    if (!rr.ok) throw new Error('Não consegui acessar o repositório: ' + await errMsg(rr));
+    const branch = (await rr.json()).default_branch || 'main';
+
+    const files = project(name, pkg, html, icons);
+    for (let i = 0; i < files.length; i++) {
+      log('Enviando arquivos ' + (i + 1) + '/' + files.length, 'wait', true);
+      const path = '/repos/' + repo + '/contents/' + files[i].path;
+      const g = await gh(path + '?ref=' + branch);
+      const sha = g.ok ? (await g.json()).sha : undefined;
+      const r = await gh(path, { method: 'PUT', body: JSON.stringify({ message: 'Estúdio APK: ' + files[i].path, content: b64(files[i].data), sha: sha, branch: branch }) });
+      if (!r.ok) throw new Error(files[i].path + ': ' + await errMsg(r));
+    }
+    log('Arquivos enviados' + (icons ? ' (com ícone)' : '') + '.', 'ok');
+
+    log('Iniciando a compilação...');
+    const t0 = Date.now() - 10000; let started = false, last = '';
+    for (let i = 0; i < 6 && !started; i++) {
+      const r = await gh('/repos/' + repo + '/actions/workflows/build.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: branch }) });
+      if (r.status === 204) started = true; else { last = await errMsg(r); await sleep(POLL / 2); }
+    }
+    if (!started) throw new Error('Não consegui iniciar a compilação: ' + last);
+
+    let run = null; const t1 = Date.now();
+    while (Date.now() - t1 < 25 * 60000) {
+      await sleep(POLL);
+      const r = await gh('/repos/' + repo + '/actions/workflows/build.yml/runs?event=workflow_dispatch&per_page=5');
+      if (r.ok) { run = ((await r.json()).workflow_runs || []).find((x) => new Date(x.created_at).getTime() >= t0) || null; }
+      const sec = Math.round((Date.now() - t1) / 1000);
+      log('Compilando... ' + Math.floor(sec / 60) + 'min ' + (sec % 60) + 's' + (run ? ' (' + run.status + ')' : ''), 'wait', true);
+      if (run && run.status === 'completed') break;
+    }
+    if (!run || run.status !== 'completed') throw new Error('A compilação demorou demais. Veja a aba Actions no GitHub.');
+    if (run.conclusion !== 'success') throw new Error('A compilação falhou. Abra ' + run.html_url + ' e me mande o erro do passo em vermelho.');
+
+    const rel = await gh('/repos/' + repo + '/releases/tags/apk-latest');
+    if (!rel.ok) throw new Error('APK não encontrado: ' + await errMsg(rel));
+    const rj = await rel.json(); lastAsset = (rj.assets || [])[0] || null;
+    log('APK pronto!', 'ok');
+    $('dlLink').href = rj.html_url; $('done').hidden = false;
+  } catch (e) { log('Erro: ' + e.message, 'bad'); }
+  $('build').disabled = false;
+};
+
+$('dlBtn').onclick = async () => {
+  if (!lastAsset) return;
+  try {
+    const r = await gh('/repos/' + $('ghRepo').value.trim() + '/releases/assets/' + lastAsset.id, { headers: { Accept: 'application/octet-stream' } });
+    if (!r.ok) throw new Error();
+    const url = URL.createObjectURL(await r.blob()), a = document.createElement('a');
+    a.href = url; a.download = slug($('name').value) + '.apk'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (e) { log('Não deu para baixar aqui. Use o botão "Abrir página do APK".', 'bad'); }
+};
+</script>
 </body>
 </html>

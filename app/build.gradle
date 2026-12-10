@@ -2,10 +2,10 @@ plugins {
     id 'com.android.application'
 }
 android {
-    namespace 'com.meuapp.osigeradordeapk'
+    namespace 'com.meuapp.radarbrasil'
     compileSdk 34
     defaultConfig {
-        applicationId 'com.meuapp.osigeradordeapk'
+        applicationId 'com.meuapp.radarbrasil'
         minSdk 29
         targetSdk 34
         versionCode 1
